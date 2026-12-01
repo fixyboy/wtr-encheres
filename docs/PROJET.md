@@ -70,7 +70,7 @@ D'où la règle n°1 du groupe : **`main` doit toujours démarrer.**
 |---|---|---|
 | Back | **Express + socket.io**, TypeScript | C'est ce qu'on a vu en cours : facile à expliquer en soutenance. |
 | SSE | routes Express (`text/event-stream`) | Pas besoin de librairie, exactement le code de la séance 4. |
-| Front | **React + Vite**, TypeScript | Une seule page (SPA) : **une** connexion SSE reste ouverte quelle que soit la page, ce que demandent les notifications. |
+| Front | **React + Vite**, TypeScript (routing et chargement des données : voir [D-002](../journal/D-002-framework-front.md), à décider) | Une seule page (SPA) : **une** connexion SSE reste ouverte quelle que soit la page, ce que demandent les notifications. |
 | Base | **PostgreSQL + Prisma** | Postgres tourne dans Docker ; le `seed` de Prisma sert de fixtures. |
 | Auth | e-mail + mot de passe (bcrypt), **JWT dans un cookie httpOnly** | Le même cookie marche pour les routes HTTP, pour SSE (`EventSource` envoie les cookies) et pour socket.io (middleware). |
 | Lancement | **Docker Compose** : `app` + `db` | Obligatoire. Une seule commande, sinon 0. |
