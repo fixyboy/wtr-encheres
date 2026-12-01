@@ -27,6 +27,8 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 | [D-002](D-002-framework-front.md) | Le framework front | abandonné |
 | [D-003](D-003-nextjs.md) | Passer à Next.js | adopté |
 | [D-004](D-004-tout-le-monde-merge.md) | Tout le monde peut merger | adopté |
+| [D-005](D-005-socle-technique.md) | Le socle technique : style, Docker et outils | adopté |
+| [D-006](D-006-decoupage-equipe.md) | Le découpage du travail en 16 user stories | adopté |
 
 ## Modèle à copier
 

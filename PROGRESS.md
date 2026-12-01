@@ -18,50 +18,64 @@
 | Tâche | Qui | Statut |
 |---|---|---|
 | Dépôt GitHub créé + docs de cadrage | Fouad | ✅ |
-| Joel et Aimé invités sur le dépôt | Fouad | ⬜ |
-| Kick-off : stack, découpage et contrat d'événements validés | tous | ⬜ |
-| Noms mis dans le tableau du découpage (`docs/PROJET.md` §5) | tous | ⬜ |
-| Journal des décisions en place ; D-001 révisée, D-002 abandonnée, D-003 (Next.js) et D-004 (tout le monde merge) adoptées | Fouad | ✅ |
+| Joel et Aimé invités sur le dépôt | Fouad | ✅ |
+| Stack choisie (D-003, D-005) | Fouad | ✅ |
+| Découpage en 16 user stories (`docs/USER-STORIES.md`, D-006) | tous | ✅ |
+| Contrat d'événements (`shared/events.ts`) relu et validé | tous | ⬜ |
+| Bonus attribués (`docs/PROJET.md` §5) | tous | ⬜ |
+| Classe de chacun dans le README | tous | ⬜ |
 
 ## 1. Le socle (protège du 0/20)
 
 | Tâche | Qui | Statut | PR |
 |---|---|---|---|
-| `compose.yaml` (app + Postgres) + `Dockerfile` : `docker compose up --build -d` démarre | | ⬜ | |
-| Serveur Express (socket.io + SSE + API) qui sert aussi les pages Next.js : une seule origine (D-003) | | ⬜ | |
-| Prisma : schéma (User, Lot, Bid, Message, News, Ban) + migration | | ⬜ | |
-| Fixtures (seed) : 1 admin, 3 enchérisseurs, des lots ouverts et à venir, quelques actus | | ⬜ | |
-| Login / logout, rôles `USER` et `ADMIN`, cookie httpOnly | | ⬜ | |
-| Le même cookie lu par les routes HTTP, les flux SSE et socket.io | | ⬜ | |
-| `shared/events.ts` : le contrat d'événements | | ⬜ | |
-| README : noms + classe, installation, `.env` expliqué, fixtures, 2 comptes de test | | ⬜ | |
-| `.env.example` | | ⬜ | |
+| `compose.yaml` (app + Postgres) + `Dockerfile` : `docker compose up --build -d` démarre | Fouad | ✅ | socle |
+| Mode dev dans Docker avec rechargement automatique (`npm run docker:dev`) | Fouad | ✅ | socle |
+| Serveur Express (API + SSE + socket.io) qui sert aussi les pages Next.js : une seule origine (D-003) | Fouad | ✅ | socle |
+| Prisma : schéma (User, Lot, Bid, Message, News, Ban) + première migration, appliquée au démarrage | Fouad | ✅ | socle |
+| Fixtures : 1 admin, 3 enchérisseurs, 3 lots, 2 actus, chargées au démarrage | Fouad | ✅ | socle |
+| `shared/events.ts` : le contrat d'événements (brouillon) | Fouad | ✅ | socle |
+| Un dossier par module, déjà branché sur le serveur (`server/auth`, `rooms`, `news`, `lots`, `auction`, `admin`, `notifications`) | Fouad | ✅ | socle |
+| Tailwind + shadcn/ui, page de statut (API, socket.io, SSE) | Fouad | ✅ | socle |
+| README : installation, `.env` expliqué, fixtures, comptes de test | Fouad | ✅ | socle |
+| `.env.example` | Fouad | ✅ | socle |
 
-## 2. Fonctionnalités notées (10 points)
+## 2. Les user stories
 
-| # | Fonctionnalité | Technique | Points | Partie | Qui | Statut | PR |
-|---|---|---|---|---|---|---|---|
-| A1 | Salle d'un lot : rejoindre, chat, liste des présents | WebSocket | 2 | A | | ⬜ | |
-| A2 | Modération : l'admin exclut un enchérisseur, il ne peut plus écrire | WebSocket | 1 | A | | ⬜ | |
-| B1 | Création des lots (admin) : prix de départ + durée | HTTP | (base de B2) | B | | ⬜ | |
-| B2 | Offre : validée ou refusée avec motif, toute la salle voit le résultat | WebSocket | 2 | B | | ⬜ | |
-| B3 | Compte à rebours serveur, +30 s si offre dans les 30 dernières s, clôture + gagnant | WebSocket | (dans B2) | B | | ⬜ | |
-| C1 | Fil d'actualités | SSE | 1 | C | | ⬜ | |
-| C2 | Publication d'actualités (admin) | SSE | 1 | C | | ⬜ | |
-| C3 | Notifications sur toutes les pages : surenchéri, lot remporté | SSE | 2 | C | | ⬜ | |
-| C4 | Tableau de bord admin : ventes en cours, prix, enchérisseurs par salle | SSE | 1 | C | | ⬜ | |
+Détail de chacune (front et back) : [`docs/USER-STORIES.md`](docs/USER-STORIES.md).
 
-**Total fait : 0 / 10**
+| US | Titre | Technique | Points du barème | Qui | Statut | PR |
+|---|---|---|---|---|---|---|
+| US01 | Authentification et rôles · **à faire en premier** | REST | base de tout (login 2 rôles) | Aimé | ⬜ | |
+| US02 | Salons | WebSocket | salon en direct (2) | Aimé | ⬜ | |
+| US03 | Présence | WebSocket | (dans le salon) | Aimé | ⬜ | |
+| US04 | Chat en direct | WebSocket | (dans le salon) | Aimé | ⬜ | |
+| US05 | Supervision des salons | WebSocket | | Aimé | ⬜ | |
+| US06 | Fil d'actualités + publication | REST + SSE | fil (1) + publication (1) | Aimé | ⬜ | |
+| US07 | Gestion des lots (admin) | REST | base des offres | Joel | ⬜ | |
+| US08 | Consultation des lots | REST | | Joel | ⬜ | |
+| US09 | Lancement + compte à rebours (+30 s) | REST + WebSocket | interaction en direct (2) | Joel | ⬜ | |
+| US10 | Offres en direct | WebSocket | (dans l'interaction) | Joel | ⬜ | |
+| US11 | Clôture | WebSocket | (dans l'interaction) | Joel | ⬜ | |
+| US12 | Espace administrateur | REST | | Fouad | ⬜ | |
+| US13 | Tableau de bord des ventes | REST | tableau de bord (1) | Fouad | ⬜ | |
+| US14 | Tableau de bord en direct | SSE | (dans le tableau de bord) | Fouad | ⬜ | |
+| US15 | Modération | WebSocket | modération (1) | Fouad | ⬜ | |
+| US16 | Notifications | SSE | notifications (2) | Fouad | ⬜ | |
+
+**Fonctionnalités notées faites : 0 / 10**
 
 ## 3. Bonus (3 points, à montrer en soutenance)
 
-| Bonus | Technique | Points | Partie | Qui | Statut | PR |
-|---|---|---|---|---|---|---|
-| « En train d'écrire » | WebSocket | 0,5 | A | | ⬜ | |
-| Envoi d'images | WebSocket | 0,5 | A | | ⬜ | |
-| Reprise après coupure | WebSocket | 0,5 | B | | ⬜ | |
-| Messages privés (même avec plusieurs onglets) | WebSocket | 0,5 | ? | | ⬜ | |
-| Site déployé, SSE et WebSocket testés en ligne | | 1 | C | | ⬜ | |
+Pas encore attribués : suggestion dans [`docs/PROJET.md` §5](docs/PROJET.md#bonus-pas-encore-attribués).
+
+| Bonus | Technique | Points | Qui | Statut | PR |
+|---|---|---|---|---|---|
+| « En train d'écrire » | WebSocket | 0,5 | | ⬜ | |
+| Envoi d'images | WebSocket | 0,5 | | ⬜ | |
+| Reprise après coupure | WebSocket | 0,5 | | ⬜ | |
+| Messages privés (même avec plusieurs onglets) | WebSocket | 0,5 | | ⬜ | |
+| Site déployé, SSE et WebSocket testés en ligne | | 1 | | ⬜ | |
 
 ## 4. Préparation de la soutenance
 
@@ -69,7 +83,7 @@
 |---|---|---|
 | Démo complète répétée sur 2 navigateurs avec les comptes de test | tous | ⬜ |
 | Chacun sait dire, pour ses fonctionnalités, ce qui passe sur la connexion et pourquoi | tous | ⬜ |
-| Chacun sait expliquer les 2 autres parties dans les grandes lignes | tous | ⬜ |
+| Chacun sait expliquer les user stories des 2 autres dans les grandes lignes | tous | ⬜ |
 | Test à froid : `git clone` + `docker compose up --build -d` sur une machine propre | | ⬜ |
 
 ## Journal
@@ -79,3 +93,6 @@
 - **2026-12-01** : passage à Next.js demandé (D-003, proposée) : Next.js pour les pages, servi par Express qui garde socket.io, SSE et l'API. `docs/PROJET.md` mis à jour. (Fouad)
 - **2026-12-01** : Next.js adopté (D-003, option B). Chacun peut merger sa PR (D-004). Les décisions de Fouad sont
   transcrites par l'IA à partir de ses mots (règle du journal révisée, D-001). (Fouad)
+- **2026-12-01** : socle en place (D-005) : Docker (prod + dev), PostgreSQL + Prisma, fixtures, serveur Express +
+  socket.io + SSE + Next.js, Tailwind + shadcn/ui, un dossier par module. Découpage de l'équipe en 16 user stories
+  (D-006). Prochaine étape : US01 (Aimé). (Fouad)

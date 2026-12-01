@@ -1,0 +1,95 @@
+// Le modèle de données (première version, docs/PROJET.md §3).
+// Après une modification : npm run db:migrate -- --name ce-qui-change   (voir README)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum LotStatus {
+  PENDING
+  OPEN
+  CLOSED
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  bids         Bid[]
+  messages     Message[]
+  wonLots      Lot[]     @relation("LotWinner")
+  bans         Ban[]
+}
+
+model Lot {
+  id           Int       @id @default(autoincrement())
+  title        String
+  description  String    @default("")
+  startPrice   Int // en euros
+  currentPrice Int // en euros
+  durationSec  Int
+  endsAt       DateTime? // fixé par le serveur à l'ouverture, repoussé de 30 s par une offre tardive
+  status       LotStatus @default(PENDING)
+  winnerId     Int?
+  winner       User?     @relation("LotWinner", fields: [winnerId], references: [id])
+  createdAt    DateTime  @default(now())
+  bids         Bid[]
+  messages     Message[]
+  bans         Ban[]
+}
+
+model Bid {
+  id        Int      @id @default(autoincrement())
+  lotId     Int
+  lot       Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int // en euros
+  createdAt DateTime @default(now())
+
+  @@index([lotId])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  lotId     Int
+  lot       Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text      String
+  image     String? // bonus : image envoyée par WebSocket
+  createdAt DateTime @default(now())
+
+  @@index([lotId, createdAt])
+}
+
+model News {
+  id        Int      @id @default(autoincrement())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+// Un enchérisseur exclu d'une salle par l'admin.
+model Ban {
+  lotId     Int
+  lot       Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([lotId, userId])
+}

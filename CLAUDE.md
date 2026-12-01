@@ -10,6 +10,27 @@ WebSocket (socket.io) for rooms, chat, bids and moderation; SSE for the news fee
   SSE routes and `/api`; PostgreSQL + Prisma; Docker Compose.
 - Docs, README and journal entries are written in French.
 
+## Layout and ownership (D-006)
+
+The team split the work into 16 user stories (`docs/USER-STORIES.md`). Each person owns their server folders; the
+wiring files are shared and already call every module.
+
+- Aimé: `server/auth` (US01), `server/rooms` (US02-US05), `server/news` (US06)
+- Joel: `server/lots` (US07-US08), `server/auction` (US09-US11)
+- Fouad: `server/admin` (US12-US15), `server/notifications` (US16)
+- Shared (socle): `server/index.ts`, `api.ts`, `sse.ts`, `socket.ts`, `env.ts`, `db.ts`, `lib/sse-hub.ts`,
+  `shared/events.ts` (typed socket.io + SSE contract), `prisma/`, `app/layout.tsx`, `lib/`, `components/ui/`.
+  Change these only in a small separate PR, and tell the group.
+- Prisma client is generated into `generated/prisma` (import from `../generated/prisma/client`, use `server/db.ts`).
+- When helping one teammate, stay inside their folders and user stories; don't build other people's features.
+
+## Commands
+
+- Run like the defense: `docker compose up --build -d` (http://localhost:3000; migrations + seed run on container start)
+- Dev in Docker with live reload: `npm run docker:dev`
+- Checks before a PR: `npm run typecheck` and `npm run lint`
+- After editing `prisma/schema.prisma`: `npm run db:migrate -- --name <change>` (db container running, `.env` copied)
+
 ## Design decisions: the ADR journal (mandatory)
 
 - **Before any design decision** (stack, library, architecture, data model, event contract, folder structure, Git or
