@@ -1,0 +1,28 @@
+# Mode dev, tout dans Docker, avec rechargement auto :
+#   npm run docker:dev
+#   (= docker compose -f compose.yaml -f compose.dev.yaml up --build --watch)
+# Chaque fichier modifié sur ta machine est copié dans le conteneur ; package.json modifié = image reconstruite.
+services:
+  app:
+    build:
+      target: dev
+    environment:
+      NODE_ENV: development
+    volumes:
+      # Les migrations créées dans le conteneur (npm run db:migrate) reviennent sur ta machine.
+      - ./prisma:/app/prisma
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - node_modules/
+            - .next/
+            - generated/
+            - prisma/
+            - .git/
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: package-lock.json

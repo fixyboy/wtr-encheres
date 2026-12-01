@@ -23,28 +23,28 @@ Les règles d'un lot :
 
 ## 2. Ce qui est noté (/17 + 3 bonus = /20)
 
-| Fonctionnalité | Technique imposée | Points | Partie |
+| Fonctionnalité | Technique imposée | Points | Qui |
 |---|---|---|---|
-| Salon en direct : la salle d'un lot, son chat, la liste des présents | WebSocket | 2 | A |
-| Interaction en direct : l'offre, validée par le serveur (confirmation ou refus motivé), vue par toute la salle | WebSocket | 2 | B |
-| Fil d'actualités : les annonces du commissaire-priseur | SSE | 1 | C |
-| Notifications, sur n'importe quelle page : « Vous avez été surenchéri », « Vous avez remporté le lot » | SSE | 2 | C |
-| Publication d'actualités (admin), reçue en direct par tous | SSE | 1 | C |
-| Tableau de bord (admin) : ventes en cours, prix courant, nombre d'enchérisseurs par salle | SSE | 1 | C |
-| Modération (admin) : exclure un enchérisseur d'une salle, il ne peut plus y écrire | WebSocket | 1 | A |
+| Salon en direct : la salle d'un lot, son chat, la liste des présents | WebSocket | 2 | Aimé (US02-US04) |
+| Interaction en direct : l'offre, validée par le serveur (confirmation ou refus motivé), vue par toute la salle | WebSocket | 2 | Joel (US09-US11) |
+| Fil d'actualités : les annonces du commissaire-priseur | SSE | 1 | Aimé (US06) |
+| Notifications, sur n'importe quelle page : « Vous avez été surenchéri », « Vous avez remporté le lot » | SSE | 2 | Fouad (US16) |
+| Publication d'actualités (admin), reçue en direct par tous | SSE | 1 | Aimé (US06) |
+| Tableau de bord (admin) : ventes en cours, prix courant, nombre d'enchérisseurs par salle | SSE | 1 | Fouad (US13-US14) |
+| Modération (admin) : exclure un enchérisseur d'une salle, il ne peut plus y écrire | WebSocket | 1 | Fouad (US15) |
 | **Suivi de projet** en cours : lancé avec `docker compose up --build -d`, ce qui marche est montré en direct | | 2 | tous |
 | **Soutenance, démo** : toutes les fonctionnalités, comptes de test, **au moins 2 navigateurs en même temps** | | 3 | tous |
-| **Soutenance, choix techniques** : pour chaque fonctionnalité, ce qui passe sur SSE ou WebSocket, et pourquoi | | 2 | chacun ses parties |
+| **Soutenance, choix techniques** : pour chaque fonctionnalité, ce qui passe sur SSE ou WebSocket, et pourquoi | | 2 | chacun ses user stories |
 
 **Bonus** (comptent seulement s'ils sont montrés en soutenance) :
 
-| Bonus | Technique | Points | Partie |
+| Bonus | Technique | Points | Qui |
 |---|---|---|---|
-| « En train d'écrire » dans un salon | WebSocket | 0,5 | A |
-| Envoi d'images dans un salon, par la connexion WebSocket (pas d'upload HTTP à part) | WebSocket | 0,5 | A |
-| Reprise après coupure : on rejoint seul ses salons et on récupère les messages manqués | WebSocket | 0,5 | B |
-| Messages privés à un membre d'un salon, reçus même s'il a plusieurs onglets | WebSocket | 0,5 | le premier qui a fini |
-| Site déployé en ligne, URL dans le README, SSE et WebSocket marchent une fois déployés | | 1 | C |
+| « En train d'écrire » dans un salon | WebSocket | 0,5 | à prendre (§5) |
+| Envoi d'images dans un salon, par la connexion WebSocket (pas d'upload HTTP à part) | WebSocket | 0,5 | à prendre (§5) |
+| Reprise après coupure : on rejoint seul ses salons et on récupère les messages manqués | WebSocket | 0,5 | à prendre (§5) |
+| Messages privés à un membre d'un salon, reçus même s'il a plusieurs onglets | WebSocket | 0,5 | à prendre (§5) |
+| Site déployé en ligne, URL dans le README, SSE et WebSocket marchent une fois déployés | | 1 | à prendre (§5) |
 
 ### ⚠️ Les 3 cas qui donnent 0/20
 
@@ -93,35 +93,39 @@ Navigateur ── HTTP /api ──────────► Express ──► 
                                    PostgreSQL
 ```
 
-### Arborescence prévue
+### Arborescence
 
 ```
 wtr-encheres/
-├─ compose.yaml          app + db
-├─ Dockerfile
+├─ compose.yaml           app + db (soutenance : docker compose up --build -d)
+├─ compose.dev.yaml       mode dev dans Docker, avec rechargement auto
+├─ Dockerfile             une image, deux cibles : dev et prod
+├─ docker/entrypoint.sh   au démarrage du conteneur : migrations + fixtures
 ├─ .env.example
-├─ README.md             noms, installation, fixtures, comptes de test
-├─ PROGRESS.md           l'avancement
-├─ docs/PROJET.md        ce fichier
-├─ journal/              les décisions (ADR)
-├─ prisma/               schema.prisma + seed.ts (fixtures)
+├─ README.md              noms, installation, fixtures, comptes de test
+├─ PROGRESS.md            l'avancement
+├─ docs/                  PROJET.md (ce fichier), USER-STORIES.md (le découpage)
+├─ journal/               les décisions (ADR)
+├─ prisma/                schema.prisma, migrations/, seed.ts (fixtures)
 ├─ shared/
-│  └─ events.ts          le contrat : tous les événements WebSocket et SSE, typés
-├─ server/               le serveur Node (lancé avec tsx)
-│  ├─ index.ts           Express + socket.io + SSE, puis Next.js pour les pages
-│  ├─ auth/              login, cookie, rôles, middlewares
-│  ├─ rooms/             partie A : salle, chat, présents, exclusion
-│  ├─ auction/           partie B : lots, offres, compte à rebours
-│  └─ sse/               partie C : fil, notifications, tableau de bord
-└─ app/                  Next.js (App Router) : les pages
-   ├─ layout.tsx         ouvre la connexion SSE des notifications
-   ├─ page.tsx           les lots
-   ├─ lots/[id]/page.tsx la salle d'un lot
-   ├─ admin/page.tsx     tableau de bord + publication des actus
-   └─ login/page.tsx
+│  └─ events.ts           le contrat : tous les événements WebSocket et SSE, typés
+├─ server/                le serveur Node (lancé avec tsx)
+│  ├─ index.ts            Express + socket.io + SSE, puis Next.js pour les pages
+│  ├─ api.ts, sse.ts, socket.ts   branchent les modules ci-dessous (socle)
+│  ├─ env.ts, db.ts, lib/sse-hub.ts
+│  ├─ auth/               Aimé  · US01
+│  ├─ rooms/              Aimé  · US02-US05
+│  ├─ news/               Aimé  · US06
+│  ├─ lots/               Joel  · US07-US08
+│  ├─ auction/            Joel  · US09-US11
+│  ├─ admin/              Fouad · US12-US15
+│  └─ notifications/      Fouad · US16
+├─ app/                   Next.js (App Router) : les pages
+├─ components/            composants React (ui/ = shadcn)
+└─ lib/                   côté navigateur : socket.ts, use-event-source.ts, utils.ts
 ```
 
-### Les données (première version, à ajuster)
+### Les données (dans `prisma/schema.prisma`, première version à ajuster par chacun)
 
 - **User** : id, email, passwordHash, name, role (`USER` | `ADMIN`)
 - **Lot** : id, title, description, startPrice, currentPrice, durationSec, endsAt, status (`PENDING` | `OPEN` | `CLOSED`), winnerId
@@ -132,69 +136,107 @@ wtr-encheres/
 
 ## 4. Le contrat d'événements (`shared/events.ts`)
 
-C'est **le** fichier qui permet de travailler à 3 en parallèle : on se met d'accord dessus au début, et socket.io
-le vérifie au typage (`Server<ClientToServerEvents, ServerToClientEvents>`). **Brouillon, à valider ensemble.**
+C'est **le** fichier qui permet de travailler à 3 en parallèle : le serveur et les pages l'importent, donc
+TypeScript vérifie que tout le monde parle le même langage (`Server<ClientToServerEvents, ServerToClientEvents>`).
+**Brouillon, à valider ensemble.** Toute modification passe par une petite PR à part.
 
-**Salles socket.io** : `lot:<id>` pour la salle d'un lot ; `user:<id>` pour tous les onglets d'un utilisateur
-(sert aux messages privés et à l'exclusion, même avec plusieurs onglets ouverts).
+**Salles socket.io** : `rooms.lot(id)` (`lot:<id>`) pour la salle d'un lot ; `rooms.user(id)` (`user:<id>`) pour tous
+les onglets d'un utilisateur (messages privés, exclusion, même avec plusieurs onglets ouverts).
 
 ### WebSocket : client → serveur
 
-| Événement | Données | Réponse (ack) | Partie |
+| Événement | Données | Réponse (ack) | Qui |
 |---|---|---|---|
-| `room:join` | `{ lotId }` | `{ ok, lot, members, messages }` ou `{ ok: false, reason }` | A |
-| `room:leave` | `{ lotId }` | | A |
-| `chat:send` | `{ lotId, text }` | `{ ok }` ou `{ ok: false, reason }` | A |
-| `mod:kick` (admin) | `{ lotId, userId }` | `{ ok }` | A |
-| `bid:place` | `{ lotId, amount }` | `{ ok: true }` ou `{ ok: false, reason: "TROP_BAS" \| "LOT_CLOS" \| "EXCLU" }` | B |
-| `chat:typing` (bonus) | `{ lotId, typing }` | | A |
-| `dm:send` (bonus) | `{ toUserId, text }` | `{ ok }` | ? |
+| `room:join` | `{ lotId }` | `{ ok, lot, members, messages }` ou `{ ok: false, reason }` | Aimé · US02 |
+| `room:leave` | `{ lotId }` | | Aimé · US02 |
+| `chat:send` | `{ lotId, text }` | `{ ok }` ou `{ ok: false, reason }` | Aimé · US04 |
+| `bid:place` | `{ lotId, amount }` | `{ ok: true }` ou `{ ok: false, reason: "TROP_BAS" \| "LOT_CLOS" \| "EXCLU" \| "NON_CONNECTE" }` | Joel · US10 |
+| `mod:kick` (admin) | `{ lotId, userId }` | `{ ok }` | Fouad · US15 |
+| `chat:typing` (bonus) | `{ lotId, typing }` | | bonus |
+| `dm:send` (bonus) | `{ toUserId, text }` | `{ ok }` | bonus |
 
 ### WebSocket : serveur → client
 
-| Événement | Données | Qui le reçoit | Partie |
+| Événement | Données | Qui le reçoit | Qui |
 |---|---|---|---|
-| `room:members` | `{ lotId, members }` | la salle | A |
-| `chat:message` | `{ lotId, message }` | la salle | A |
-| `room:kicked` | `{ lotId }` | l'exclu (tous ses onglets) | A |
-| `bid:new` | `{ lotId, amount, bidder, endsAt }` | la salle | B |
-| `lot:closed` | `{ lotId, winner, finalPrice }` | la salle | B |
-| `chat:typing` (bonus) | `{ lotId, user, typing }` | la salle sauf l'auteur | A |
-| `dm:message` (bonus) | `{ from, text }` | `user:<id>` du destinataire | ? |
+| `room:members` | `{ lotId, members }` | la salle | Aimé · US03 |
+| `chat:message` | `{ lotId, message }` | la salle | Aimé · US04 |
+| `bid:new` | `{ lotId, amount, bidder, endsAt }` | la salle | Joel · US10 |
+| `lot:closed` | `{ lotId, winner, finalPrice }` | la salle | Joel · US11 |
+| `room:kicked` | `{ lotId }` | l'exclu (tous ses onglets) | Fouad · US15 |
+| `chat:typing` (bonus) | `{ lotId, user, typing }` | la salle sauf l'auteur | bonus |
+| `dm:message` (bonus) | `{ from, text }` | `user:<id>` du destinataire | bonus |
 
 ### SSE (serveur → client uniquement)
 
-| Flux | Événements | Qui | Partie |
+| Flux | Événements | Qui le reçoit | Qui |
 |---|---|---|---|
-| `GET /sse/news` | `news` `{ id, title, body, createdAt }` | tout le monde | C |
-| `GET /sse/me` | `outbid` `{ lotId, title, amount }`, `won` `{ lotId, title, price }`, `lot-event` (ex. un lot de mes salles se termine) | l'utilisateur connecté | C |
-| `GET /sse/admin` | `stats` `{ connectedUsers, lots: [{ id, title, status, currentPrice, endsAt, bidders }] }` | admin | C |
+| `GET /sse/news` | `news` `{ id, title, body, createdAt }` | tout le monde | Aimé · US06 |
+| `GET /sse/me` | `outbid` `{ lotId, title, amount }`, `won` `{ lotId, title, price }`, `lot-event` | l'utilisateur connecté | Fouad · US16 |
+| `GET /sse/admin` | `stats` `{ connectedUsers, lots: [{ id, title, status, currentPrice, endsAt, bidders }] }` | admin | Fouad · US14 |
+| `GET /sse/system` | `hello`, `tick` | la page de statut provisoire | socle |
 
 ### HTTP classique (pas du temps réel)
 
-`POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/me`, `GET /api/lots`, `POST /api/lots` (admin),
-`POST /api/news` (admin, déclenche l'événement SSE `news`).
+| Routes | Qui |
+|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | Aimé · US01 |
+| `GET /api/news`, `POST /api/news` (admin, déclenche l'événement SSE `news`) | Aimé · US06 |
+| `GET /api/lots`, `GET /api/lots/:id`, `POST` / `PATCH` / `DELETE /api/lots/:id` (admin), lancement d'une vente | Joel · US07-US09 |
+| `GET /api/admin/dashboard` | Fouad · US13 |
+| `GET /api/health` | socle |
 
-### Les points de contact entre les parties
+### Les points de contact entre les modules
 
-- **C expose** `notify(userId, event, data)` : **B** l'appelle (surenchéri, lot remporté), **A** aussi (message privé).
-- **C lit** les présents par salle (fonction de **A**) et les prix des lots ouverts (fonction de **B**) pour le tableau de bord.
-- **Tout le monde** utilise le même middleware d'auth (socle).
+- **Fouad expose** `notify(userId, event, data)` (`server/notifications`) : **Joel** l'appelle (surenchéri, lot
+  remporté), et le bonus « messages privés » aussi.
+- **Fouad lit** la présence par salon (une fonction d'**Aimé** dans `server/rooms`) et les prix des lots ouverts (une
+  fonction de **Joel** dans `server/auction`) pour le tableau de bord, et diffuse sur `dashboardChannel`.
+- **Tout le monde** s'appuie sur la connexion d'**Aimé** (US01) : un middleware Express pour `/api` et `/sse`, un
+  middleware socket.io qui remplit `socket.data.user`.
+- **Aimé (US05 supervision) et Fouad (US15 modération)** travaillent sur la même vue admin d'un salon : se mettre
+  d'accord sur la page avant de coder.
 
 ## 5. Le découpage
 
-Chacun porte **une partie de bout en bout** (serveur + page Next.js + fixtures + explication en soutenance), parce
-qu'en soutenance l'enseignant peut interroger n'importe qui sur n'importe quel code. Chacun doit aussi connaître les
-deux autres parties dans les grandes lignes.
+Décidé par l'équipe le 1er décembre : **16 user stories**, détaillées (front et back) dans
+[`docs/USER-STORIES.md`](USER-STORIES.md). La décision : [D-006](../journal/D-006-decoupage-equipe.md).
 
-| Partie | Contenu | Points | Qui |
-|---|---|---|---|
-| **0. Le socle** (semaine 1, ensemble) | Docker Compose (app + Postgres), Prisma + seed, login et 2 rôles, cookie lu par HTTP/SSE/socket.io, squelette Next.js + pages, README, `.env.example` | protège du 0 | tous, porteur : _à décider_ |
-| **A. La salle** (WebSocket) | rejoindre la salle d'un lot, chat, liste des présents, exclusion par l'admin. Bonus : « en train d'écrire », images | 3 + 1 bonus | _à décider_ |
-| **B. L'enchère** (WebSocket) | création des lots (admin), offre validée ou refusée avec motif, compte à rebours serveur + règle des 30 s, clôture et gagnant. Bonus : reprise après coupure | 2 (logique la plus dure) + 0,5 bonus | _à décider_ |
-| **C. Le SSE** | fil d'actus + publication admin, notifications sur toutes les pages, tableau de bord admin. Bonus : déploiement (VPS) | 5 + 1 bonus | _à décider_ |
+| Qui | User stories | Points du barème portés |
+|---|---|---|
+| **Aimé** | US01 connexion et rôles · US02 salons · US03 présence · US04 chat · US05 supervision · US06 fil d'actualités | salon en direct (2), fil (1), publication (1) |
+| **Joel** | US07 gestion des lots · US08 consultation · US09 lancement et compte à rebours · US10 offres · US11 clôture | interaction en direct (2) |
+| **Fouad** | US12 espace admin · US13 tableau de bord · US14 tableau de bord en direct · US15 modération · US16 notifications | notifications (2), tableau de bord (1), modération (1) ; et le socle |
 
-Le bonus « messages privés » va au premier qui a fini sa partie.
+### Qui code où
+
+Chacun a ses dossiers, pour éviter les conflits de merge :
+
+| Qui | Serveur | Pages et composants (à créer) |
+|---|---|---|
+| Aimé | `server/auth/`, `server/rooms/`, `server/news/` | `app/login/`, `app/register/`, `app/news/`, `app/admin/news/`, `app/admin/rooms/` (avec Fouad), `components/room/` |
+| Joel | `server/lots/`, `server/auction/` | `app/page.tsx` (liste des lots, remplace la page de statut), `app/lots/[id]/`, `app/admin/lots/`, `components/auction/` |
+| Fouad | `server/admin/`, `server/notifications/` | `app/admin/layout.tsx`, `app/admin/page.tsx` (tableau de bord), `components/admin/`, `components/notifications/` |
+| Socle (partagé) | `server/index.ts`, `api.ts`, `sse.ts`, `socket.ts`, `lib/`, `prisma/`, `shared/events.ts` | `app/layout.tsx`, `lib/`, `components/ui/` (shadcn) |
+
+Les fichiers du socle sont **déjà branchés** sur chaque module : en principe, personne n'a besoin d'y toucher. Si c'est
+nécessaire (nouvel événement dans `shared/events.ts`, changement du schéma Prisma), on prévient le groupe et on fait
+une petite PR à part.
+
+**Ordre conseillé** : **US01 (connexion) d'abord**, car presque tout en dépend (rôles, espace admin, salons
+authentifiés, notifications personnelles). En attendant, chacun avance sur ses pages et sa logique avec les comptes de
+test.
+
+### Bonus, pas encore attribués
+
+Suggestion selon la charge (Aimé a déjà 6 user stories, dont la connexion qui bloque tout le monde) :
+
+| Bonus | Points | Suggestion |
+|---|---|---|
+| Site déployé | 1 | Fouad (son VPS) |
+| Messages privés | 0,5 | Fouad (mêmes salles `user:<id>` que la modération) |
+| Reprise après coupure | 0,5 | Joel |
+| « En train d'écrire », images dans le chat | 0,5 + 0,5 | le premier qui a fini, en accord avec Aimé (c'est son chat) |
 
 ## 6. Organisation Git
 
@@ -210,9 +252,9 @@ Le bonus « messages privés » va au premier qui a fini sa partie.
 
 | Quand | Quoi |
 |---|---|
-| Kick-off (cette semaine) | valider la stack, le découpage (les noms dans le tableau du §5) et le contrat d'événements |
-| Semaine 1 | le socle : Docker + Postgres + Prisma, login 2 rôles, fixtures, squelette Next.js, README |
-| Semaines 2-3 | les parties A, B, C en parallèle |
+| Kick-off (cette semaine) | valider le contrat d'événements (§4) et attribuer les bonus ; stack et découpage sont faits |
+| ✅ 1er décembre | le socle : Docker, Postgres + Prisma, fixtures, squelette Next.js + Express + socket.io + SSE, README |
+| Semaines 2-3 | US01 (connexion) en priorité, puis les user stories de chacun en parallèle |
 | **Suivi de projet** (date donnée en cours : _à compléter_) | montrer en direct tout ce qui marche déjà (2 points) |
 | Après le suivi | finir, bonus, déploiement |
 | Semaine avant la soutenance | répétition : démo complète sur 2 navigateurs, chacun explique ses choix techniques |

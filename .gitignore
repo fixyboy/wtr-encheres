@@ -7,3 +7,7 @@ build/
 .vscode/
 .idea/
 coverage/
+.next/
+generated/
+next-env.d.ts
+*.tsbuildinfo
