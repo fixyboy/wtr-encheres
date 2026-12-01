@@ -19,7 +19,7 @@ les offres et la modération ; SSE pour le fil d'actualités, les notifications 
 
 ## Stack
 
-Express + socket.io (TypeScript) · React + Vite (TypeScript) · PostgreSQL + Prisma · Docker Compose
+Next.js (App Router) servi par un serveur Express qui porte aussi socket.io et SSE, le tout en TypeScript · PostgreSQL + Prisma · Docker Compose ([D-003](journal/D-003-nextjs.md))
 
 ## Lancer le projet
 
@@ -51,5 +51,5 @@ _À venir (bonus)._
 
 ## Contribuer
 
-On ne pousse jamais directement sur `main` : une branche par fonctionnalité, une pull request relue par un autre
-membre. Détails dans [`docs/PROJET.md` §6](docs/PROJET.md#6-organisation-git).
+On ne pousse jamais directement sur `main` : une branche par fonctionnalité, une pull request que chacun peut merger
+([D-004](journal/D-004-tout-le-monde-merge.md)). Détails dans [`docs/PROJET.md` §6](docs/PROJET.md#6-organisation-git).

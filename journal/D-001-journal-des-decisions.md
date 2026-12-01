@@ -3,8 +3,8 @@
 - **ID :** D-001
 - **Date :** 2026-12-01
 - **Auteurs :** Fouad HASSANEIN (rédigé avec Claude, IA)
-- **Statut :** proposé
-- **Commits :** le commit qui ajoute ce fichier, `journal/README.md` et `CLAUDE.md`
+- **Statut :** révisé
+- **Commits :** 846bed2 (ce fichier, `journal/README.md`, `CLAUDE.md`)
 
 ## 1. Contexte
 
@@ -56,7 +56,10 @@ plus rien.
 
 ## 4. Ce qu'on a décidé et pourquoi
 
-_À écrire par l'équipe, pas par l'IA._
+_Transcrit par l'IA à partir des mots de Fouad dans la discussion du 1er décembre (il a choisi de ne pas rédiger cette section lui-même)._
+
+Fouad a demandé ce journal avec son format (option C) : « Set up an ADR journal in this repo […] Start with D-001:
+adopting this journal. » **Option C adoptée.** Raison : pas donnée explicitement dans la discussion.
 
 ## 5. Ce qui nous ferait changer d'avis
 
@@ -67,4 +70,7 @@ _À écrire par l'équipe, pas par l'IA._
 
 ## Notes de révision
 
-_(Aucune pour l'instant.)_
+- **2026-12-01** : Fouad ne veut pas rédiger lui-même la section 4 : « I don't want to write things, I want to move
+  faster ». Règle révisée : l'IA peut remplir la section 4 **uniquement en transcrivant** une décision donnée par un
+  membre de l'équipe (citation de ses mots + mention « transcrit par l'IA »), sans ajouter de raisons qu'il n'a pas
+  données. L'IA ne décide toujours pas à la place de l'équipe ; sans décision donnée, la section reste vide.

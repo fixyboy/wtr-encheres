@@ -8,8 +8,10 @@ l'enseignant peut demander à chacun de justifier n'importe quel choix technique
 ## Les règles
 
 1. **Avant** de mettre en œuvre une décision, on rédige l'entrée avec le statut `proposé`.
-2. La section « Ce qu'on a décidé et pourquoi » est **écrite par un membre de l'équipe, jamais par l'IA**.
-   Une fois écrite, le statut passe à `adopté`.
+2. La section « Ce qu'on a décidé et pourquoi » contient **la décision d'un membre de l'équipe, jamais celle de l'IA**.
+   Si le membre ne veut pas la rédiger, l'IA peut la **transcrire** à partir de ses mots (citation + mention
+   « transcrit par l'IA »), sans ajouter de raisons. Une fois remplie, le statut passe à `adopté` (règle révisée le
+   1er décembre, voir D-001).
 3. La section « Ce que l'IA a proposé » est **honnête** : ce que l'IA a vraiment recommandé, même si c'était faux ou rejeté.
 4. On commite l'entrée **avant ou avec** le code qu'elle concerne, **jamais après coup**. Les commits sont listés dans l'en-tête.
 5. Quand une décision change : statut `révisé` ou `abandonné`, et une **note datée ajoutée à la fin**.
@@ -21,8 +23,10 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 
 | ID | Décision | Statut |
 |---|---|---|
-| [D-001](D-001-journal-des-decisions.md) | Tenir un journal des décisions (ADR) | proposé |
-| [D-002](D-002-framework-front.md) | Le framework front | proposé |
+| [D-001](D-001-journal-des-decisions.md) | Tenir un journal des décisions (ADR) | révisé |
+| [D-002](D-002-framework-front.md) | Le framework front | abandonné |
+| [D-003](D-003-nextjs.md) | Passer à Next.js | adopté |
+| [D-004](D-004-tout-le-monde-merge.md) | Tout le monde peut merger | adopté |
 
 ## Modèle à copier
 
