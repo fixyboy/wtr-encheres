@@ -66,27 +66,32 @@ D'où la règle n°1 du groupe : **`main` doit toujours démarrer.**
 
 ## 3. La stack
 
+> Passage à **Next.js** demandé par Fouad le 1er décembre : voir [D-003](../journal/D-003-nextjs.md). La variante
+> d'architecture décrite ici (option B de D-003) est celle proposée ; elle reste à confirmer dans D-003.
+
 | Couche | Choix | Pourquoi |
 |---|---|---|
-| Back | **Express + socket.io**, TypeScript | C'est ce qu'on a vu en cours : facile à expliquer en soutenance. |
+| Pages | **Next.js (App Router)**, TypeScript | Routing par dossiers. Le layout racine reste monté d'une page à l'autre : **une** connexion SSE reste ouverte partout, ce que demandent les notifications. |
+| Serveur | **Express**, en « custom server » de Next.js | Express garde l'API, socket.io et les flux SSE (le code du cours) et passe toutes les autres requêtes à Next.js. Un seul processus, une seule adresse. |
+| WebSocket | **socket.io**, branché sur le serveur HTTP d'Express | Salles par lot et par utilisateur ; accusé de réception pour accepter ou refuser une offre. |
 | SSE | routes Express (`text/event-stream`) | Pas besoin de librairie, exactement le code de la séance 4. |
-| Front | **React + Vite**, TypeScript (routing et chargement des données : voir [D-002](../journal/D-002-framework-front.md), à décider) | Une seule page (SPA) : **une** connexion SSE reste ouverte quelle que soit la page, ce que demandent les notifications. |
 | Base | **PostgreSQL + Prisma** | Postgres tourne dans Docker ; le `seed` de Prisma sert de fixtures. |
-| Auth | e-mail + mot de passe (bcrypt), **JWT dans un cookie httpOnly** | Le même cookie marche pour les routes HTTP, pour SSE (`EventSource` envoie les cookies) et pour socket.io (middleware). |
+| Auth | e-mail + mot de passe (bcrypt), **JWT dans un cookie httpOnly** | Le même cookie marche pour l'API, pour SSE (`EventSource` envoie les cookies) et pour socket.io (middleware). |
 | Lancement | **Docker Compose** : `app` + `db` | Obligatoire. Une seule commande, sinon 0. |
 
 ### Une seule origine
 
-En production, Express sert tout : l'API, les flux SSE, socket.io **et** le front React compilé. Tout est sur la même
-adresse, donc le cookie de connexion passe partout et il n'y a pas de CORS à gérer. En dev, Vite redirige `/api`,
-`/sse` et `/socket.io` vers Express (proxy).
+Le point d'entrée est `server/index.ts` : il crée Express, branche socket.io et les routes `/api` et `/sse`, puis confie
+**toutes les autres requêtes à Next.js**, qui rend les pages. Tout est sur la même adresse : le cookie de connexion passe
+partout et il n'y a pas de CORS à gérer. Les composants qui ouvrent `EventSource` ou socket.io sont des composants
+client (`"use client"`), puisque ces connexions n'existent que dans le navigateur.
 
 ```
-Navigateur ── HTTP ──────────────► Express   (login, lots, publier une actu)
-           ◄═ WebSocket (socket.io) ═►        (salle, chat, offres, exclusion)
-           ◄── SSE ──────────────────          (fil d'actus, notifications, tableau de bord)
-                                     │
-                                  PostgreSQL
+Navigateur ── HTTP /api ──────────► Express ──► toutes les autres URL : Next.js (les pages)
+           ◄═ WebSocket (socket.io) ═►          (salle, chat, offres, exclusion)
+           ◄── SSE /sse ───────────────          (fil d'actus, notifications, tableau de bord)
+                                      │
+                                   PostgreSQL
 ```
 
 ### Arborescence prévue
@@ -99,20 +104,22 @@ wtr-encheres/
 ├─ README.md             noms, installation, fixtures, comptes de test
 ├─ PROGRESS.md           l'avancement
 ├─ docs/PROJET.md        ce fichier
+├─ journal/              les décisions (ADR)
+├─ prisma/               schema.prisma + seed.ts (fixtures)
 ├─ shared/
 │  └─ events.ts          le contrat : tous les événements WebSocket et SSE, typés
-├─ server/
-│  ├─ prisma/            schema.prisma + seed.ts (fixtures)
-│  └─ src/
-│     ├─ index.ts        Express + socket.io + routes
-│     ├─ auth/           login, cookie, rôles, middlewares
-│     ├─ rooms/          partie A : salle, chat, présents, exclusion
-│     ├─ auction/        partie B : lots, offres, compte à rebours
-│     └─ sse/            partie C : fil, notifications, tableau de bord
-└─ client/               React + Vite
-   └─ src/
-      ├─ pages/          Lots, Salle, Admin, Connexion
-      └─ lib/            socket.ts, sse.ts, api.ts
+├─ server/               le serveur Node (lancé avec tsx)
+│  ├─ index.ts           Express + socket.io + SSE, puis Next.js pour les pages
+│  ├─ auth/              login, cookie, rôles, middlewares
+│  ├─ rooms/             partie A : salle, chat, présents, exclusion
+│  ├─ auction/           partie B : lots, offres, compte à rebours
+│  └─ sse/               partie C : fil, notifications, tableau de bord
+└─ app/                  Next.js (App Router) : les pages
+   ├─ layout.tsx         ouvre la connexion SSE des notifications
+   ├─ page.tsx           les lots
+   ├─ lots/[id]/page.tsx la salle d'un lot
+   ├─ admin/page.tsx     tableau de bord + publication des actus
+   └─ login/page.tsx
 ```
 
 ### Les données (première version, à ajuster)
@@ -177,13 +184,13 @@ le vérifie au typage (`Server<ClientToServerEvents, ServerToClientEvents>`). **
 
 ## 5. Le découpage
 
-Chacun porte **une partie de bout en bout** (serveur + page React + fixtures + explication en soutenance), parce
+Chacun porte **une partie de bout en bout** (serveur + page Next.js + fixtures + explication en soutenance), parce
 qu'en soutenance l'enseignant peut interroger n'importe qui sur n'importe quel code. Chacun doit aussi connaître les
 deux autres parties dans les grandes lignes.
 
 | Partie | Contenu | Points | Qui |
 |---|---|---|---|
-| **0. Le socle** (semaine 1, ensemble) | Docker Compose (app + Postgres), Prisma + seed, login et 2 rôles, cookie lu par HTTP/SSE/socket.io, squelette React + routes, README, `.env.example` | protège du 0 | tous, porteur : _à décider_ |
+| **0. Le socle** (semaine 1, ensemble) | Docker Compose (app + Postgres), Prisma + seed, login et 2 rôles, cookie lu par HTTP/SSE/socket.io, squelette Next.js + pages, README, `.env.example` | protège du 0 | tous, porteur : _à décider_ |
 | **A. La salle** (WebSocket) | rejoindre la salle d'un lot, chat, liste des présents, exclusion par l'admin. Bonus : « en train d'écrire », images | 3 + 1 bonus | _à décider_ |
 | **B. L'enchère** (WebSocket) | création des lots (admin), offre validée ou refusée avec motif, compte à rebours serveur + règle des 30 s, clôture et gagnant. Bonus : reprise après coupure | 2 (logique la plus dure) + 0,5 bonus | _à décider_ |
 | **C. Le SSE** | fil d'actus + publication admin, notifications sur toutes les pages, tableau de bord admin. Bonus : déploiement (VPS) | 5 + 1 bonus | _à décider_ |
@@ -204,7 +211,7 @@ Le bonus « messages privés » va au premier qui a fini sa partie.
 | Quand | Quoi |
 |---|---|
 | Kick-off (cette semaine) | valider la stack, le découpage (les noms dans le tableau du §5) et le contrat d'événements |
-| Semaine 1 | le socle : Docker + Postgres + Prisma, login 2 rôles, fixtures, squelette React, README |
+| Semaine 1 | le socle : Docker + Postgres + Prisma, login 2 rôles, fixtures, squelette Next.js, README |
 | Semaines 2-3 | les parties A, B, C en parallèle |
 | **Suivi de projet** (date donnée en cours : _à compléter_) | montrer en direct tout ce qui marche déjà (2 points) |
 | Après le suivi | finir, bonus, déploiement |

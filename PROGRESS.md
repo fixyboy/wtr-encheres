@@ -21,14 +21,14 @@
 | Joel et Aimé invités sur le dépôt | Fouad | ⬜ |
 | Kick-off : stack, découpage et contrat d'événements validés | tous | ⬜ |
 | Noms mis dans le tableau du découpage (`docs/PROJET.md` §5) | tous | ⬜ |
-| Journal des décisions en place ; D-001 (le journal) et D-002 (framework front) à trancher | tous | 🟡 |
+| Journal des décisions en place ; D-001 (le journal), D-002 (framework front) et D-003 (Next.js) à trancher | tous | 🟡 |
 
 ## 1. Le socle (protège du 0/20)
 
 | Tâche | Qui | Statut | PR |
 |---|---|---|---|
 | `compose.yaml` (app + Postgres) + `Dockerfile` : `docker compose up --build -d` démarre | | ⬜ | |
-| Express + socket.io + Vite/React branchés (une seule origine, proxy en dev) | | ⬜ | |
+| Serveur Express (socket.io + SSE + API) qui sert aussi les pages Next.js : une seule origine (D-003) | | ⬜ | |
 | Prisma : schéma (User, Lot, Bid, Message, News, Ban) + migration | | ⬜ | |
 | Fixtures (seed) : 1 admin, 3 enchérisseurs, des lots ouverts et à venir, quelques actus | | ⬜ | |
 | Login / logout, rôles `USER` et `ADMIN`, cookie httpOnly | | ⬜ | |
@@ -76,3 +76,4 @@
 
 - **2026-12-01** : dépôt créé, plan (`docs/PROJET.md`) et avancement (`PROGRESS.md`) rédigés. Stack choisie : Express + socket.io + React (Vite) + PostgreSQL/Prisma. (Fouad)
 - **2026-12-01** : journal des décisions (`journal/`) mis en place. D-001 (tenir le journal) et D-002 (framework front : React Router ou TanStack Router) proposées, à décider. (Fouad)
+- **2026-12-01** : passage à Next.js demandé (D-003, proposée) : Next.js pour les pages, servi par Express qui garde socket.io, SSE et l'API. `docs/PROJET.md` mis à jour. (Fouad)

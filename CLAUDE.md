@@ -6,6 +6,8 @@ WebSocket (socket.io) for rooms, chat, bids and moderation; SSE for the news fee
 - Plan (subject summary, grading, stack, event contract, split): `docs/PROJET.md`
 - Progress: `PROGRESS.md`
 - Design decisions: `journal/` (rules and template in `journal/README.md`)
+- Stack (D-003, proposed): Next.js App Router pages served by an Express custom server that also hosts socket.io, the
+  SSE routes and `/api`; PostgreSQL + Prisma; Docker Compose.
 - Docs, README and journal entries are written in French.
 
 ## Design decisions: the ADR journal (mandatory)

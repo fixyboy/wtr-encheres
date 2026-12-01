@@ -19,7 +19,7 @@ les offres et la modération ; SSE pour le fil d'actualités, les notifications 
 
 ## Stack
 
-Express + socket.io (TypeScript) · React + Vite (TypeScript) · PostgreSQL + Prisma · Docker Compose
+Next.js (App Router) servi par un serveur Express qui porte aussi socket.io et SSE, le tout en TypeScript · PostgreSQL + Prisma · Docker Compose ([D-003](journal/D-003-nextjs.md))
 
 ## Lancer le projet
 

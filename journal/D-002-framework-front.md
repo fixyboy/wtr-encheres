@@ -73,4 +73,5 @@ _À compléter avec la décision. Pistes :_
 
 ## Notes de révision
 
-_(Aucune pour l'instant.)_
+- **2026-12-01** : [D-003](D-003-nextjs.md) propose de passer à Next.js. Si D-003 est adoptée, le routing devient
+  celui de Next.js (App Router) et cette entrée passe à « abandonné ».

@@ -23,6 +23,7 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 |---|---|---|
 | [D-001](D-001-journal-des-decisions.md) | Tenir un journal des décisions (ADR) | proposé |
 | [D-002](D-002-framework-front.md) | Le framework front | proposé |
+| [D-003](D-003-nextjs.md) | Passer à Next.js | proposé |
 
 ## Modèle à copier
 
