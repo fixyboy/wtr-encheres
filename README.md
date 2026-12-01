@@ -51,5 +51,5 @@ _À venir (bonus)._
 
 ## Contribuer
 
-On ne pousse jamais directement sur `main` : une branche par fonctionnalité, une pull request relue par un autre
-membre. Détails dans [`docs/PROJET.md` §6](docs/PROJET.md#6-organisation-git).
+On ne pousse jamais directement sur `main` : une branche par fonctionnalité, une pull request que chacun peut merger
+([D-004](journal/D-004-tout-le-monde-merge.md)). Détails dans [`docs/PROJET.md` §6](docs/PROJET.md#6-organisation-git).

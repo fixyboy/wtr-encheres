@@ -3,8 +3,8 @@
 - **ID :** D-003
 - **Date :** 2026-12-01
 - **Auteurs :** Fouad HASSANEIN (rédigé avec Claude, IA)
-- **Statut :** proposé
-- **Commits :** le commit qui ajoute ce fichier et met à jour `docs/PROJET.md` (pas encore de code)
+- **Statut :** adopté
+- **Commits :** 8690169 (ce fichier + `docs/PROJET.md`, pas encore de code)
 
 ## 1. Contexte
 
@@ -66,7 +66,13 @@ brancher socket.io.
 
 ## 4. Ce qu'on a décidé et pourquoi
 
-_À écrire par l'équipe, pas par l'IA._
+_Transcrit par l'IA à partir des mots de Fouad dans la discussion du 1er décembre (il a choisi de ne pas rédiger cette section lui-même)._
+
+Fouad a choisi Next.js : « can we use next js instead? », puis « switch to Next.js and push please ». Après la
+description de l'option B par l'IA, il a répondu « amazing » et a demandé comment avancer : **option B retenue**
+(Next.js pour les pages, servi par Express qui garde socket.io, les flux SSE et l'API).
+
+Raison : pas donnée dans la discussion.
 
 ## 5. Ce qui nous ferait changer d'avis
 

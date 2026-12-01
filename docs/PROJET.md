@@ -66,8 +66,7 @@ D'où la règle n°1 du groupe : **`main` doit toujours démarrer.**
 
 ## 3. La stack
 
-> Passage à **Next.js** demandé par Fouad le 1er décembre : voir [D-003](../journal/D-003-nextjs.md). La variante
-> d'architecture décrite ici (option B de D-003) est celle proposée ; elle reste à confirmer dans D-003.
+> Passage à **Next.js** décidé par Fouad le 1er décembre : voir [D-003](../journal/D-003-nextjs.md) (option B).
 
 | Couche | Choix | Pourquoi |
 |---|---|---|
@@ -201,8 +200,9 @@ Le bonus « messages privés » va au premier qui a fini sa partie.
 
 - **`main` démarre toujours** avec `docker compose up --build -d`. On ne pousse jamais directement dessus.
 - Une branche par fonctionnalité : `feat/a-chat`, `feat/b-offres`, `feat/c-notifications`…
-- Une **pull request** par branche, **relue par un autre membre** avant le merge.
-- Avant de demander une relecture : `docker compose up --build -d` marche, et la fonctionnalité marche sur 2 navigateurs.
+- Une **pull request** par branche ; **chacun peut merger sa PR** (pas d'approbation obligatoire, voir
+  [D-004](../journal/D-004-tout-le-monde-merge.md)). Relire les PR des autres reste conseillé.
+- Avant de merger : `docker compose up --build -d` marche, et la fonctionnalité marche sur 2 navigateurs.
 - Chacun commite **son propre code**, avec des messages clairs : l'historique montre qui a fait quoi.
 - Quand une fonctionnalité est mergée, on met à jour [`PROGRESS.md`](../PROGRESS.md) dans la même PR.
 

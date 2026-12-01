@@ -3,7 +3,7 @@
 - **ID :** D-002
 - **Date :** 2026-12-01
 - **Auteurs :** Fouad HASSANEIN (rédigé avec Claude, IA)
-- **Statut :** proposé
+- **Statut :** abandonné
 - **Commits :** aucun pour l'instant (le front n'est pas encore créé)
 
 ## 1. Contexte
@@ -75,3 +75,5 @@ _À compléter avec la décision. Pistes :_
 
 - **2026-12-01** : [D-003](D-003-nextjs.md) propose de passer à Next.js. Si D-003 est adoptée, le routing devient
   celui de Next.js (App Router) et cette entrée passe à « abandonné ».
+- **2026-12-01** : abandonnée. Fouad avait répondu « let's stick to the simpler option please! » sans préciser
+  A ou B, puis a choisi Next.js ([D-003](D-003-nextjs.md), adoptée) : le routing est celui de Next.js (App Router).

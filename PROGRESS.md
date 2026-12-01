@@ -21,7 +21,7 @@
 | Joel et Aimé invités sur le dépôt | Fouad | ⬜ |
 | Kick-off : stack, découpage et contrat d'événements validés | tous | ⬜ |
 | Noms mis dans le tableau du découpage (`docs/PROJET.md` §5) | tous | ⬜ |
-| Journal des décisions en place ; D-001 (le journal), D-002 (framework front) et D-003 (Next.js) à trancher | tous | 🟡 |
+| Journal des décisions en place ; D-001 révisée, D-002 abandonnée, D-003 (Next.js) et D-004 (tout le monde merge) adoptées | Fouad | ✅ |
 
 ## 1. Le socle (protège du 0/20)
 
@@ -77,3 +77,5 @@
 - **2026-12-01** : dépôt créé, plan (`docs/PROJET.md`) et avancement (`PROGRESS.md`) rédigés. Stack choisie : Express + socket.io + React (Vite) + PostgreSQL/Prisma. (Fouad)
 - **2026-12-01** : journal des décisions (`journal/`) mis en place. D-001 (tenir le journal) et D-002 (framework front : React Router ou TanStack Router) proposées, à décider. (Fouad)
 - **2026-12-01** : passage à Next.js demandé (D-003, proposée) : Next.js pour les pages, servi par Express qui garde socket.io, SSE et l'API. `docs/PROJET.md` mis à jour. (Fouad)
+- **2026-12-01** : Next.js adopté (D-003, option B). Chacun peut merger sa PR (D-004). Les décisions de Fouad sont
+  transcrites par l'IA à partir de ses mots (règle du journal révisée, D-001). (Fouad)
