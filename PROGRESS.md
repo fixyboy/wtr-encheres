@@ -21,6 +21,7 @@
 | Joel et Aimé invités sur le dépôt | Fouad | ⬜ |
 | Kick-off : stack, découpage et contrat d'événements validés | tous | ⬜ |
 | Noms mis dans le tableau du découpage (`docs/PROJET.md` §5) | tous | ⬜ |
+| Journal des décisions en place ; D-001 (le journal) et D-002 (framework front) à trancher | tous | 🟡 |
 
 ## 1. Le socle (protège du 0/20)
 
@@ -74,3 +75,4 @@
 ## Journal
 
 - **2026-12-01** : dépôt créé, plan (`docs/PROJET.md`) et avancement (`PROGRESS.md`) rédigés. Stack choisie : Express + socket.io + React (Vite) + PostgreSQL/Prisma. (Fouad)
+- **2026-12-01** : journal des décisions (`journal/`) mis en place. D-001 (tenir le journal) et D-002 (framework front : React Router ou TanStack Router) proposées, à décider. (Fouad)

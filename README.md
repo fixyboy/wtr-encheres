@@ -6,7 +6,8 @@ les offres et la modération ; SSE pour le fil d'actualités, les notifications 
 
 > 🚧 **Le code n'est pas encore là.** Pour l'instant :
 > - [`docs/PROJET.md`](docs/PROJET.md) : le plan (ce qu'on construit, le barème, la stack, le contrat d'événements, qui fait quoi) ;
-> - [`PROGRESS.md`](PROGRESS.md) : l'avancement.
+> - [`PROGRESS.md`](PROGRESS.md) : l'avancement ;
+> - [`journal/`](journal/README.md) : le journal des décisions (une fiche par choix de conception).
 
 ## Équipe
 
