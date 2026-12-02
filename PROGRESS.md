@@ -4,7 +4,7 @@
 >
 > Statuts : ⬜ à faire · 🟡 en cours · ✅ fait (mergé dans `main`)
 
-**Dernière mise à jour :** 2026-12-01
+**Dernière mise à jour :** 2026-12-02
 
 ## Échéances
 
@@ -57,11 +57,11 @@ Détail de chacune (front et back) : [`docs/USER-STORIES.md`](docs/USER-STORIES.
 | US09 | Lancement + compte à rebours (+30 s) | REST + WebSocket | interaction en direct (2) | Joel | ⬜ | |
 | US10 | Offres en direct | WebSocket | (dans l'interaction) | Joel | ⬜ | |
 | US11 | Clôture | WebSocket | (dans l'interaction) | Joel | ⬜ | |
-| US12 | Espace administrateur | REST | | Fouad | ⬜ | |
-| US13 | Tableau de bord des ventes | REST | tableau de bord (1) | Fouad | ⬜ | |
-| US14 | Tableau de bord en direct | SSE | (dans le tableau de bord) | Fouad | ⬜ | |
-| US15 | Modération | WebSocket | modération (1) | Fouad | ⬜ | |
-| US16 | Notifications | SSE | notifications (2) | Fouad | ⬜ | |
+| US12 | Espace administrateur | REST | | Fouad | 🟡 code prêt, attend US01 pour la démo | #5 |
+| US13 | Tableau de bord des ventes | REST | tableau de bord (1) | Fouad | 🟡 code prêt, attend US01 pour la démo | #5 |
+| US14 | Tableau de bord en direct | SSE | (dans le tableau de bord) | Fouad | 🟡 code prêt, attend US01 pour la démo | #5 |
+| US15 | Modération | WebSocket | modération (1) | Fouad | 🟡 code prêt, attend US01 pour la démo | #5 |
+| US16 | Notifications | SSE | notifications (2) | Fouad | 🟡 code prêt, attend US01 pour la démo | #5 |
 
 **Fonctionnalités notées faites : 0 / 10**
 
@@ -96,3 +96,6 @@ Pas encore attribués : suggestion dans [`docs/PROJET.md` §5](docs/PROJET.md#bo
 - **2026-12-01** : socle en place (D-005) : Docker (prod + dev), PostgreSQL + Prisma, fixtures, serveur Express +
   socket.io + SSE + Next.js, Tailwind + shadcn/ui, un dossier par module. Découpage de l'équipe en 16 user stories
   (D-006). Prochaine étape : US01 (Aimé). (Fouad)
+- **2026-12-02** : règle n°2, la simplicité d'abord (D-007). US12-US16 codées (espace admin, tableau de bord REST +
+  SSE, exclusion, notifications) et testées avec une fausse connexion ; elles marcheront pour de vrai avec la
+  connexion d'Aimé (US01) et les offres de Joel (`notify`, `pushDashboard`). (Fouad)
