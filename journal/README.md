@@ -29,6 +29,7 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 | [D-004](D-004-tout-le-monde-merge.md) | Tout le monde peut merger | adopté |
 | [D-005](D-005-socle-technique.md) | Le socle technique : style, Docker et outils | adopté |
 | [D-006](D-006-decoupage-equipe.md) | Le découpage du travail en 16 user stories | adopté |
+| [D-007](D-007-simplicite.md) | La simplicité d'abord : une appli simple qui marche, avec ce qu'on a vu en cours | adopté |
 
 ## Modèle à copier
 

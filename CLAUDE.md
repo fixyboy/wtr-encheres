@@ -10,6 +10,17 @@ WebSocket (socket.io) for rooms, chat, bids and moderation; SSE for the news fee
   SSE routes and `/api`; PostgreSQL + Prisma; Docker Compose.
 - Docs, README and journal entries are written in French.
 
+## Rule n°1 for the code: keep it simple (D-007)
+
+The goal is a **simple app that works** at the defense, built with **what the course taught, nothing more**: Express
+routes, socket.io (rooms, acknowledgements, middlewares, `io.to(...).emit`), SSE (`text/event-stream` + `EventSource`).
+
+- Write the shortest code that its owner can explain line by line at the defense (the teacher asks anyone anything).
+- No new library, abstraction, generic helper, cache, retry logic or optimization unless the feature can't work
+  without it. No "nice to have" beyond the user story.
+- A plain `confirm()` / `alert()` and a basic Tailwind list are fine for the UI; don't polish.
+- When in doubt, do it the way the course TPs did it.
+
 ## Layout and ownership (D-006)
 
 The team split the work into 16 user stories (`docs/USER-STORIES.md`). Each person owns their server folders; the

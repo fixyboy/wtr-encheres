@@ -54,6 +54,10 @@ Les règles d'un lot :
 
 D'où la règle n°1 du groupe : **`main` doit toujours démarrer.**
 
+Et la règle n°2 ([D-007](../journal/D-007-simplicite.md)) : **une appli simple qui marche, avec ce qu'on a vu en cours,
+rien de plus.** Le code le plus court possible, que son auteur sait expliquer ligne par ligne en soutenance ; pas de
+librairie ni d'abstraction en plus si la fonctionnalité marche sans.
+
 ### Autres contraintes du sujet
 
 - TypeScript côté back **et** côté front.
