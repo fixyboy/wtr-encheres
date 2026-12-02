@@ -85,7 +85,18 @@ export async function pushDashboard() {
   }
 }
 
-export function registerModerationHandlers(server: IO, _socket: AppSocket) {
+// ---------- US15 : la modération ----------
+
+/** Ce qu'un enchérisseur exclu ne peut plus faire dans la salle d'un lot. */
+const BLOCKED_WHEN_BANNED = ["room:join", "chat:send", "bid:place"];
+
+async function isBanned(lotId: unknown, userId: number) {
+  if (typeof lotId !== "number") return false;
+  const ban = await prisma.ban.findUnique({ where: { lotId_userId: { lotId, userId } } });
+  return ban !== null;
+}
+
+export function registerModerationHandlers(server: IO, socket: AppSocket) {
   if (!io) {
     io = server;
     // socket.io prévient chaque fois qu'un onglet entre dans une salle ou en sort (connexion, salon, déconnexion) :
@@ -94,4 +105,37 @@ export function registerModerationHandlers(server: IO, _socket: AppSocket) {
     io.of("/").adapter.on("leave-room", pushDashboard);
     void pushDashboard();
   }
+
+  // 1. L'exclusion. Seul le commissaire-priseur peut exclure : on vérifie son rôle côté serveur.
+  socket.on("mod:kick", async ({ lotId, userId }, ack) => {
+    if (socket.data.user?.role !== "ADMIN") return ack({ ok: false, reason: "Réservé au commissaire-priseur." });
+
+    try {
+      // Enregistrée en base : l'exclusion tient même s'il recharge la page ou si le serveur redémarre.
+      await prisma.ban.upsert({ where: { lotId_userId: { lotId, userId } }, update: {}, create: { lotId, userId } });
+    } catch {
+      return ack({ ok: false, reason: "Lot ou enchérisseur introuvable." });
+    }
+
+    // On prévient chacun de ses onglets ouverts dans la salle, et on les en sort.
+    for (const s of await server.in(rooms.lot(lotId)).fetchSockets()) {
+      if (s.data.user?.id === userId) {
+        s.emit("room:kicked", { lotId });
+        s.leave(rooms.lot(lotId));
+      }
+    }
+    ack({ ok: true });
+  });
+
+  // 2. Le blocage. Un middleware (comme au TP 5, mais sur chaque événement de ce socket) passe avant les handlers
+  //    d'Aimé et de Joel : si un exclu essaie de rejoindre la salle, d'écrire ou d'enchérir, l'événement s'arrête ici.
+  socket.use(([event, payload, ack], next) => {
+    const user = socket.data.user;
+    if (!user || !BLOCKED_WHEN_BANNED.includes(event)) return next();
+
+    isBanned(payload?.lotId, user.id).then((banned) => {
+      if (!banned) return next();
+      if (typeof ack === "function") ack({ ok: false, reason: "EXCLU" }); // on répond à sa place, sans appeler next()
+    }, next);
+  });
 }
