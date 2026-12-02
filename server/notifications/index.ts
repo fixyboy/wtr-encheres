@@ -1,22 +1,39 @@
 // Fouad · US16 — Notifications en temps réel (SSE)
-// Front : interface de notifications, visible sur toutes les pages (« Vous avez été surenchéri »,
-//         « Vous avez remporté le lot »). Elle vit dans app/layout.tsx pour rester ouverte d'une page à l'autre.
-// Back  : à partir des événements du moteur d'enchères (Joel), trouver les destinataires et leur envoyer
-//         des notifications SSE personnalisées.
+// Front : components/notifications/notifications.tsx, monté dans app/layout.tsx pour rester ouvert sur toutes les pages
+//         (« Vous avez été surenchéri », « Vous avez remporté le lot »).
+// Back  : GET /sse/me ouvre le flux de l'utilisateur connecté ; notify() lui envoie une notification sur tous ses onglets.
 //
-// Route prévue : GET /sse/me (le flux de l'utilisateur connecté ; besoin de la connexion d'Aimé · US01).
+// Points de contact :
+//   - Aimé (US01) : son middleware met l'utilisateur connecté dans res.locals.user. Sans connexion : 401, pas de flux.
+//   - Joel (US10, US11) : appeler notify() quand quelqu'un est surenchéri ou remporte un lot (exemples plus bas).
 import { Router } from "express";
-import type { SseEvents } from "../../shared/events";
+import type { PublicUser, SseEvents } from "../../shared/events";
 import { Channel } from "../lib/sse-hub";
 
 export const notificationsSse = Router();
 
-/** Un groupe par utilisateur : tous ses onglets ouverts. Rempli par la route /sse/me (à faire). */
+/** Un groupe par utilisateur : tous ses onglets ouverts. */
 const userChannels = new Map<number, Channel>();
 
+notificationsSse.get("/", (_req, res) => {
+  const user: PublicUser | undefined = res.locals.user;
+  if (!user) {
+    res.status(401).end(); // pas connecté : pas de notifications (sur une erreur, EventSource ne réessaie pas)
+    return;
+  }
+
+  let channel = userChannels.get(user.id);
+  if (!channel) {
+    channel = new Channel();
+    userChannels.set(user.id, channel);
+  }
+  channel.subscribe(res);
+});
+
 /**
- * Point de contact entre les modules : prévenir un utilisateur sur tous ses onglets.
- * Exemple (Joel, à la fin d'une offre) : notify(ancienMeilleurEnchérisseur, "outbid", { lotId, title, amount })
+ * Prévenir un utilisateur sur tous ses onglets. Exemples (Joel) :
+ *   notify(ancienMeilleurEnchérisseur.id, "outbid", { lotId, title, amount })   // après une offre plus haute
+ *   notify(gagnant.id, "won", { lotId, title, price })                            // à la clôture
  */
 export function notify<E extends keyof SseEvents>(userId: number, event: E, data: SseEvents[E]) {
   userChannels.get(userId)?.broadcast(event, data);

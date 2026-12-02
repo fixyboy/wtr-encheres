@@ -3,6 +3,7 @@ import "./globals.css";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { KickedListener } from "@/components/admin/kicked-listener";
+import { Notifications } from "@/components/notifications/notifications";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="fr" className={cn("font-sans", geist.variable)}>
       <body>
         {children}
+        <Notifications />
         <KickedListener />
       </body>
     </html>
