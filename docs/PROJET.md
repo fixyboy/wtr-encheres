@@ -177,7 +177,7 @@ les onglets d'un utilisateur (messages privés, exclusion, même avec plusieurs 
 |---|---|---|---|
 | `GET /sse/news` | `news` `{ id, title, body, createdAt }` | tout le monde | Aimé · US06 |
 | `GET /sse/me` | `outbid` `{ lotId, title, amount }`, `won` `{ lotId, title, price }`, `lot-event` | l'utilisateur connecté | Fouad · US16 |
-| `GET /sse/admin` | `stats` `{ connectedUsers, lots: [{ id, title, status, currentPrice, endsAt, bidders }] }` | admin | Fouad · US14 |
+| `GET /sse/admin` | `stats` `{ connectedUsers, lots: [{ id, title, status, currentPrice, endsAt, bidders }] }` (`bidders` = la liste des enchérisseurs de la salle) | admin | Fouad · US14 |
 | `GET /sse/system` | `hello`, `tick` | la page de statut provisoire | socle |
 
 ### HTTP classique (pas du temps réel)
@@ -187,15 +187,22 @@ les onglets d'un utilisateur (messages privés, exclusion, même avec plusieurs 
 | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | Aimé · US01 |
 | `GET /api/news`, `POST /api/news` (admin, déclenche l'événement SSE `news`) | Aimé · US06 |
 | `GET /api/lots`, `GET /api/lots/:id`, `POST` / `PATCH` / `DELETE /api/lots/:id` (admin), lancement d'une vente | Joel · US07-US09 |
-| `GET /api/admin/dashboard` | Fouad · US13 |
+| `GET /api/admin/check`, `GET /api/admin/dashboard` (admin) | Fouad · US12-US13 |
 | `GET /api/health` | socle |
 
 ### Les points de contact entre les modules
 
 - **Fouad expose** `notify(userId, event, data)` (`server/notifications`) : **Joel** l'appelle (surenchéri, lot
   remporté), et le bonus « messages privés » aussi.
-- **Fouad lit** la présence par salon (une fonction d'**Aimé** dans `server/rooms`) et les prix des lots ouverts (une
-  fonction de **Joel** dans `server/auction`) pour le tableau de bord, et diffuse sur `dashboardChannel`.
+- **Fouad expose** `pushDashboard()` (`server/admin`) : **Joel** l'appelle après une offre, un lancement ou une clôture.
+  La présence, elle, est lue directement dans les salles socket.io (`rooms.lot(id)`) : rien à faire pour **Aimé**.
+- **Fouad expose** `requireAdmin` (`server/admin`) : le middleware Express qui réserve une route au commissaire-priseur
+  (les routes admin de Joel et d'Aimé peuvent s'en servir).
+- **Exclusion (US15)** : un middleware `socket.use` de Fouad refuse `room:join`, `chat:send` et `bid:place` à un exclu
+  (réponse `{ ok: false, reason: "EXCLU" }`) : **Aimé** et **Joel** n'ont rien à vérifier.
+- **Ce que le code de Fouad attend de la connexion d'Aimé (US01)** : l'utilisateur connecté (`PublicUser`) dans
+  `res.locals.user` pour `/api` et `/sse`, et dans `socket.data.user` pour socket.io. Après la connexion, recharger la
+  page (`window.location`) pour que le flux des notifications s'ouvre avec le cookie.
 - **Tout le monde** s'appuie sur la connexion d'**Aimé** (US01) : un middleware Express pour `/api` et `/sse`, un
   middleware socket.io qui remplit `socket.data.user`.
 - **Aimé (US05 supervision) et Fouad (US15 modération)** travaillent sur la même vue admin d'un salon : se mettre
