@@ -100,6 +100,7 @@ export interface SseEvents {
   won: { lotId: number; title: string; price: number };
   "lot-event": { lotId: number; title: string; kind: "starting" | "closing" | "closed" };
 
-  // /sse/admin — tableau de bord (Fouad · US14)
-  stats: { connectedUsers: number; lots: (LotSummary & { bidders: number })[] };
+  // /sse/admin — tableau de bord (Fouad · US14). bidders = les enchérisseurs dans la salle (leur nombre = bidders.length),
+  // avec leur nom pour pouvoir les exclure depuis le tableau de bord (US15).
+  stats: { connectedUsers: number; lots: (LotSummary & { bidders: PublicUser[] })[] };
 }
