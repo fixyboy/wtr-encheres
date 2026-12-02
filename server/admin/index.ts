@@ -10,7 +10,7 @@
 //   - Joel : appeler pushDashboard() après une offre, un lancement ou une clôture (le prix ou le statut change).
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { prisma } from "../db";
-import { Channel } from "../lib/sse-hub";
+import { Channel, send } from "../lib/sse-hub";
 import { rooms, type PublicUser, type SseEvents } from "../../shared/events";
 import type { AppSocket, IO } from "../socket";
 
@@ -73,7 +73,12 @@ adminApi.get("/dashboard", async (_req, res) => {
 
 // ---------- US14 : le tableau de bord en direct ----------
 
-adminSse.get("/", requireAdmin, (_req, res) => dashboardChannel.subscribe(res));
+adminSse.get("/", requireAdmin, async (_req, res) => {
+  dashboardChannel.subscribe(res);
+  // L'état actuel tout de suite : rien n'est perdu entre le chargement de la page et l'ouverture du flux,
+  // ni pendant une coupure (EventSource se reconnecte tout seul et reçoit à nouveau l'état complet).
+  send(res, "stats", await getStats());
+});
 
 /** Recalcule le tableau de bord et l'envoie aux admins qui le regardent. */
 export async function pushDashboard() {
