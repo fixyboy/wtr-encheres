@@ -4,9 +4,16 @@
 // Les données sont déjà protégées par le serveur (requireAdmin) ; ici, on évite juste d'afficher l'espace admin
 // à quelqu'un qui n'y a pas droit.
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
   const [allowed, setAllowed] = useState<boolean | null>(null); // null = on vérifie encore
 
   useEffect(() => {
@@ -15,11 +22,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       .catch(() => setAllowed(false));
   }, []);
 
-  if (allowed === null) return <p className="p-8">Chargement…</p>;
+  if (allowed === null)
+    return (
+      <div role="status" className="flex justify-center p-16">
+        <LoaderCircle className="animate-spin" aria-label="Chargement" />
+      </div>
+    );
 
   if (!allowed) {
     return (
-      <main className="p-8">
+      <main className="surface mx-auto my-16 max-w-md space-y-4 p-8 text-center">
         <p>Cette page est réservée au commissaire-priseur.</p>
         <Link href="/login" className="underline">
           Se connecter
@@ -29,14 +41,33 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <header className="mb-8 flex flex-wrap items-center gap-6 border-b pb-4">
-        <strong>Espace commissaire-priseur</strong>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/admin">Tableau de bord</Link>
-          <Link href="/admin/lots">Lots</Link>
-          <Link href="/admin/news">Actualités</Link>
-          <Link href="/admin/rooms">Salons</Link>
+    <div className="page-container">
+      <header className="mb-8">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Espace commissaire-priseur
+        </p>
+        <nav className="surface flex flex-wrap gap-1 p-2 text-sm">
+          {[
+            { href: "/admin", label: "Tableau de bord" },
+            { href: "/admin/lots", label: "Lots" },
+            { href: "/admin/news", label: "Actualités" },
+            { href: "/admin/rooms", label: "Salons" },
+          ].map((item) => {
+            const active =
+              item.href === "/admin"
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded px-4 py-3 font-medium ${active ? "bg-[#D7F321] text-black" : "text-gray-500 hover:bg-gray-50"}`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       </header>
       {children}

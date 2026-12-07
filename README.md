@@ -39,8 +39,9 @@ Puis ouvrir **http://localhost:3000**. Le premier build prend 1 à 2 minutes.
 Au démarrage, le conteneur de l'application crée les tables (migrations Prisma) puis charge les fixtures, tout seul.
 Pour arrêter : `docker compose down` (les données restent). Pour tout effacer, base comprise : `docker compose down -v`.
 
-> Pour l'instant, la page d'accueil est une **page de statut** qui vérifie les trois connexions : l'API HTTP (et la
-> base), socket.io et SSE. Si les trois badges sont verts, tout marche. Joel la remplacera par la liste des lots (US08).
+> La page d'accueil présente une **maquette du catalogue**. Les lots, actualités et salons affichés sur les
+> nouvelles pages sont des exemples : les actions ne sont pas encore reliées aux modules métier. Le tableau de bord
+> administrateur conserve ses données REST/SSE. Le diagnostic HTTP, socket.io et SSE reste accessible sur `/status`.
 
 ### Pour coder : le mode dev
 

@@ -99,3 +99,8 @@ Pas encore attribués : suggestion dans [`docs/PROJET.md` §5](docs/PROJET.md#bo
 - **2026-12-02** : règle n°2, la simplicité d'abord (D-007). US12-US16 codées (espace admin, tableau de bord REST +
   SSE, exclusion, notifications) et testées avec une fausse connexion ; elles marcheront pour de vrai avec la
   connexion d'Aimé (US01) et les offres de Joel (`notify`, `pushDashboard`). (Fouad)
+
+- **2026-12-07** : maquettes frontend ajoutées à la demande d'Aimé : catalogue, détail d'un lot avec salon,
+  actualités, gestion des lots et formulaire de création/modification, publication d'actualités et supervision.
+  Palette citron, noir et blanc commune aux formulaires. Données d'exemple signalées ; aucune US temps réel
+  supplémentaire déclarée terminée. Tableau de bord REST/SSE conservé ; diagnostic déplacé sur `/status` (D-008).
