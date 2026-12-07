@@ -31,6 +31,10 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 | [D-006](D-006-decoupage-equipe.md) | Le découpage du travail en 16 user stories | adopté |
 | [D-007](D-007-simplicite.md) | La simplicité d'abord : une appli simple qui marche, avec ce qu'on a vu en cours | adopté |
 
+| [D-008](D-008-pages-statiques.md) | Présentation des pages et maquettes statiques | adopté |
+
+| [D-009](D-009-toastify-illustrations.md) | Notifications Toastify et illustrations des formulaires | adopté |
+
 ## Modèle à copier
 
 ```markdown
