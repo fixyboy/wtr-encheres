@@ -51,6 +51,20 @@ export function registerRoomHandlers(io: IO, socket: AppSocket) {
 
       await socket.join(rooms.lot(lotId));
 
+      const history = await prisma.message.findMany({
+        where: { lotId },
+        orderBy: { id: "asc" },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              role: true,
+            },
+          },
+        },
+      });
+
       ack({
         ok: true,
         lot: {
@@ -61,10 +75,19 @@ export function registerRoomHandlers(io: IO, socket: AppSocket) {
           endsAt: lot.endsAt?.toISOString() ?? null,
         },
         members: getMembers(io, lotId),
-        messages: [],
+        messages: history.map((message) => ({
+          id: message.id,
+          lotId: message.lotId,
+          user: message.user,
+          text: message.text,
+          image: message.image,
+          createdAt: message.createdAt.toISOString(),
+        })),
       });
     } catch(error){
       console.error(error);
+      await socket.leave(rooms.lot(lotId));
+
       ack({ok:false,reason:"Impossible de rejoindre le salon"})
     }
   });
@@ -79,5 +102,64 @@ export function registerRoomHandlers(io: IO, socket: AppSocket) {
       console.error(error);                                                                                           
     }
   })
+
+  socket.on("chat:send", async ({ lotId, text }, ack) => {
+    const user = socket.data.user;
+
+    if (!user) {
+      return ack({ ok: false, reason: "Connectez-vous d'abord." });
+    }
+
+    if (
+      !Number.isSafeInteger(lotId) ||
+      !socket.rooms.has(rooms.lot(lotId))
+    ) {
+      return ack({ ok: false, reason: "Rejoignez d'abord le salon." });
+    }
+
+    if (typeof text !== "string") {
+      return ack({ ok: false, reason: "Message invalide." });
+    }
+
+    const content = text.trim();
+
+    if (content.length === 0 || content.length > 1000) {
+      return ack({
+        ok: false,
+        reason: "Le message doit contenir entre 1 et 1000 caractères.",
+      });
+    }
+
+    try {
+      const message = await prisma.message.create({
+        data: {
+          lotId,
+          userId: user.id,
+          text: content,
+        },
+      });
+
+      io.to(rooms.lot(lotId)).emit("chat:message", {
+        lotId,
+        message: {
+          id: message.id,
+          lotId: message.lotId,
+          user,
+          text: message.text,
+          image: message.image,
+          createdAt: message.createdAt.toISOString(),
+        },
+      });
+
+      ack({ ok: true });
+    } catch (error) {
+      console.error(error);
+
+      ack({
+        ok: false,
+        reason: "Impossible d'envoyer le message.",
+      });
+    }
+  });
 }
  

@@ -1,76 +1,76 @@
 "use client";
 
-import { Users, Send, ShieldAlert, MessageSquare } from "lucide-react";
+import Image from "next/image";
+
+import {
+  Send,
+  ShieldAlert,
+  ChevronDown,
+  LoaderCircle,
+} from "lucide-react";
 import { FloatingField } from "@/components/auth/floating-field";
-import { PreviewForm } from "@/components/preview-form";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, type FormEvent, useCallback } from "react";
 import { toast } from "react-toastify";
 import { getSocket } from "@/lib/socket";
 import type {
   PublicUser,
   ServerToClientEvents,
+  ChatMessage,
 } from "@/shared/events";
 
+function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
+  const unique = new Map<number, ChatMessage>();
+
+  for (const message of [...current, ...incoming]) {
+    unique.set(message.id, message);
+  }
+
+  return [...unique.values()].sort((a, b) => a.id - b.id);
+}
 export function RoomPreview({ lotId }: { lotId: number }) {
   const [state, setState] = useState<"outside" | "joined" | "kicked">(
     "outside",
   );
 
   const [members, setMembers] = useState<PublicUser[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
+
+  // Cette identité sert uniquement au style des bulles, pas aux permissions.
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me")
+      .then(async (response) => {
+        if (!response.ok) return;
+        const data = await response.json();
+        if (active && typeof data.user?.id === "number")
+          setCurrentUserId(data.user.id);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const joined = state === "joined";
 
+  // Seule la discussion défile, pas la page du lot.
   useEffect(() => {
-  const socket = getSocket();
+    const chat = chatRef.current;
+    if (!joined || !chat) return;
 
-  function connectionError() {
-    toast.error("Connexion impossible. Vérifiez que vous êtes connecté.");
-  }
+    chat.scrollTo({
+      top: chat.scrollHeight,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  }, [messages, joined]);
 
-  const updateMembers: ServerToClientEvents["room:members"] = (data) => {
-    if (data.lotId === lotId) {
-      setMembers(data.members);
-    }
-  };
-
-  function disconnected() {
-    setMembers([]);
-    setState("outside");
-  }
-
-  socket.on("connect_error", connectionError);
-  socket.on("room:members", updateMembers);
-  socket.on("disconnect", disconnected);
-
-  socket.connect();
-
-  return () => {
-    socket.emit("room:leave", { lotId });
-
-    socket.off("connect_error", connectionError);
-    socket.off("room:members", updateMembers);
-    socket.off("disconnect", disconnected);
-  };
-}, [lotId]);
-
-  const messages =
-    state === "joined"
-      ? [
-        {
-          name: "Alice",
-          time: "14:02",
-          text: "Bonjour, peut-on avoir des précisions sur l’état de cet objet ?",
-        },
-        {
-          name: "Commissaire-priseur",
-          time: "14:03",
-          text: "Bonjour Alice, les informations sur l’état du lot sont indiquées dans sa description.",
-        },
-      ]
-      : [];
-
-
-  function joinRoom() {
+  const joinRoom = useCallback(() => {
     const socket = getSocket();
 
     if (!socket.connected) {
@@ -80,6 +80,8 @@ export function RoomPreview({ lotId }: { lotId: number }) {
 
     socket.emit("room:join", { lotId }, (response) => {
       if (!response.ok) {
+        sessionStorage.removeItem(`salon:${lotId}`);
+
         if (response.reason === "EXCLU") {
           setState("kicked");
         }
@@ -88,42 +90,156 @@ export function RoomPreview({ lotId }: { lotId: number }) {
         return;
       }
 
-    
-     
+      sessionStorage.setItem(`salon:${lotId}`, "joined");
+
       setMembers(response.members);
+
+      setMessages((current) => mergeMessages(current, response.messages));
+
       setState("joined");
       toast.success("Vous avez rejoint le salon.");
     });
-  }
+  }, [lotId]);
+
+  useEffect(() => {
+    const socket = getSocket();
+
+    function connectionError() {
+      toast.error("Connexion impossible. Vérifiez que vous êtes connecté.");
+    }
+
+    const updateMembers: ServerToClientEvents["room:members"] = (data) => {
+      if (data.lotId === lotId) {
+        setMembers(data.members);
+      }
+    };
+
+    function disconnected() {
+      setMembers([]);
+      setMessages([]);
+      setSending(false);
+      setState("outside");
+    }
+
+    socket.on("connect_error", connectionError);
+    socket.on("room:members", updateMembers);
+    socket.on("disconnect", disconnected);
+
+    const receiveMessage: ServerToClientEvents["chat:message"] = (data) => {
+      if (data.lotId === lotId) {
+        setMessages((current) => mergeMessages(current, [data.message]));
+      }
+    };
+
+    socket.on("chat:message", receiveMessage);
+
+    function restoreRoom() {
+      if (sessionStorage.getItem(`salon:${lotId}`) === "joined") {
+        joinRoom();
+      }
+    }
+
+    socket.on("connect", restoreRoom);
+    if (socket.connected) {
+      restoreRoom();
+    } else {
+      socket.connect();
+    }
+
+    return () => {
+      socket.emit("room:leave", { lotId });
+
+      socket.off("connect_error", connectionError);
+      socket.off("room:members", updateMembers);
+      socket.off("disconnect", disconnected);
+      socket.off("chat:message", receiveMessage);
+      socket.off("connect", restoreRoom);
+    };
+  }, [lotId, joinRoom]);
 
   function leaveRoom() {
+    sessionStorage.removeItem(`salon:${lotId}`);
+
     getSocket().emit("room:leave", { lotId });
+
     setMembers([]);
+    setMessages([]);
     setState("outside");
+  }
+  function sendMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (sending) return;
+
+    const content = text.trim();
+    const socket = getSocket();
+
+    if (!socket.connected || !joined) {
+      toast.error("Rejoignez le salon avant d'envoyer un message.");
+      return;
+    }
+
+    if (!content || content.length > 1000) {
+      toast.error("Le message doit contenir entre 1 et 1000 caractères.");
+      return;
+    }
+
+    setSending(true);
+
+    socket.emit("chat:send", { lotId, text: content }, (response) => {
+      setSending(false);
+
+      if (!response.ok) {
+        toast.error(response.reason);
+        return;
+      }
+
+      setText("");
+    });
   }
 
   return (
-    <section id="salon" className="mt-10 scroll-mt-24">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="section-title">Le salon du lot</h2>
+    <section
+      id="salon"
+      aria-labelledby="room-title"
+      className="scroll-mt-24 overflow-hidden bg-white  "
+    >
+      <div className="flex items-center justify-between gap-4   px-5 py-5">
+        <div>
+          <h2 id="room-title" className="text-lg font-semibold">
+            Salon du lot
+          </h2>
+          <p className="mt-1 text-xs text-[#0A0A0A]">
+            Lot n°{String(lotId).padStart(3, "0")}
+          </p>
+        </div>
         {joined && (
           <button
-            className="text-sm underline underline-offset-4"
+            type="button"
+            className="text-sm text-[#0A0A0A] underline underline-offset-4 hover:text-black"
             onClick={leaveRoom}
           >
-            Quitter le salon
+            Quitter
           </button>
         )}
       </div>
+
       {state === "outside" && (
-        <div className="surface p-8 text-center">
-          <MessageSquare className="mx-auto mb-4 text-gray-500" />
-          <h3 className="text-lg font-semibold">Rejoignez la discussion</h3>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
-            Échangez avec les participants et consultez les messages du salon de
-            ce lot.
+        <div className="flex min-h-[420px] flex-col items-center justify-center px-6 py-10 text-center">
+          <Image
+            src="/illustrations/salon-icone.png"
+            alt=""
+            width={1287}
+            height={1222}
+            sizes="96px"
+            className="mb-5 h-24 w-24 object-contain"
+          />
+          <h3 className="text-lg font-semibold">Rejoindre le salon</h3>
+          <p className="mt-2 max-w-xs text-sm leading-6 text-[#0A0A0A]">
+            Discutez de ce lot avec les autres participants à la vente.
           </p>
           <button
+            type="button"
             className="primary-button mt-5"
             onClick={joinRoom}
           >
@@ -131,101 +247,145 @@ export function RoomPreview({ lotId }: { lotId: number }) {
           </button>
         </div>
       )}
+
       {state === "kicked" && (
-        <div role="status" className="surface border-l-4 border-red-500 p-8">
-          <ShieldAlert className="mb-4 text-red-600" />
-          <h3 className="text-lg font-semibold">
-            Vous avez été exclu de ce salon
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-gray-600">
-            Le commissaire-priseur a retiré votre accès. Vous ne pouvez plus
-            rejoindre le salon, écrire de message ou enchérir.
+        <div
+          role="status"
+          className="flex min-h-[420px] flex-col items-center justify-center px-6 py-10 text-center"
+        >
+          <ShieldAlert
+            size={30}
+            className="mb-5 text-red-500"
+            aria-hidden="true"
+          />
+          <h3 className="text-lg font-semibold">Accès au salon retiré</h3>
+          <p className="mt-2 max-w-sm text-sm leading-6 text-[#0A0A0A]">
+            Le commissaire-priseur vous a exclu de ce salon. Vous ne pouvez plus
+            le rejoindre, envoyer de message ou enchérir.
           </p>
           <button
+            type="button"
             disabled
             className="secondary-button mt-5 cursor-not-allowed opacity-50"
           >
-            Accès au salon bloqué
+            Accès bloqué
           </button>
-          <p className="mt-3 text-xs text-gray-400">
-            État d’exemple : aucune exclusion réelle.
-          </p>
         </div>
       )}
+
       {joined && (
-        <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-          <div className="surface flex flex-col">
-            <div className="border-b border-gray-100 px-6 py-4 font-medium">
-              Discussion{" "}
-              <span className="ml-2 text-xs font-normal text-gray-500">
-                Exemple
+        <div>
+          <details className="group  ">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-xs text-[#0A0A0A] [&::-webkit-details-marker]:hidden">
+              <span>
+                {members.length} participant{members.length > 1 ? "s" : ""}
               </span>
-            </div>
-            <div className="min-h-64 space-y-6 p-6">
-              {messages.length ? (
-                messages.map((message) => (
-                  <div key={message.name}>
-                    <p className="text-sm font-semibold">
-                      {message.name}
-                      <span className="ml-3 text-xs font-normal text-gray-400">
-                        {message.time}
-                      </span>
-                    </p>
-                    <p className="mt-1 text-sm leading-6 text-gray-600">
-                      {message.text}
-                    </p>
-                  </div>
+              <ChevronDown
+                size={15}
+                className="transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <ul className="flex flex-wrap gap-x-4 gap-y-2 px-5 pb-4">
+              {members.length ? (
+                members.map((user) => (
+                  <li key={user.id} className="text-xs text-[#0A0A0A]">
+                    {user.name}
+                    {user.id === currentUserId ? " (vous)" : ""}
+                  </li>
                 ))
               ) : (
-                <div className="py-10 text-center">
-                  <MessageSquare className="mx-auto mb-3 text-gray-400" />
-                  <p className="font-medium">La discussion commence ici</p>
-                  <p className="mt-2 text-sm text-gray-500">
-                    Aucun message pour le moment.
-                  </p>
-                </div>
+                <li className="text-xs text-[#0A0A0A]">
+                  Aucun autre enchérisseur dans le salon.
+                </li>
               )}
-            </div>
-            <PreviewForm className="mt-auto flex gap-3 border-t border-gray-100 p-4">
-              <FloatingField
-                name="message"
-                label="Écrire un message…"
-                maxLength={1000}
-                wrapperClassName="min-w-0 flex-1"
-              />
-              <button
-                aria-label="Envoyer le message"
-                className="primary-button px-4"
-              >
-                <Send size={18} />
-              </button>
-            </PreviewForm>
-          </div>
-          <aside className="surface p-6">
-            <h3 className="flex items-center gap-2 font-semibold">
-              <Users size={18} />
-              Participants{" "}
-              <span className="ml-auto text-sm text-gray-500">
-                {members.length}
-              </span>
-            </h3>
-            <p className="mb-5 mt-1 text-xs text-gray-500">Liste d’exemple</p>
-            {members.length ? (
-             members.map((user) => (
-                <div key={user.id} className="flex items-center gap-3 py-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-sm font-medium">
-                    {user.name.charAt(0)}
-                  </span>
+            </ul>
+          </details>
 
-                  <span className="text-sm">{user.name}</span>
-                </div>
-              ))
+          <div
+            ref={chatRef}
+            role="log"
+            aria-label="Messages du salon"
+            aria-relevant="additions"
+            className="h-[420px] overflow-y-auto overscroll-contain bg-[#E8EDDD] px-4 py-5 sm:px-5"
+          >
+            {messages.length ? (
+              <div className="space-y-3">
+                {messages.map((message) => {
+                  const mine = message.user.id === currentUserId;
+                  return (
+                    <div
+                      key={message.id}
+                      className={`flex ${mine ? "justify-end" : "justify-start"}`}
+                    >
+                      <div
+                        className={`min-w-0 max-w-[85%] px-3 py-2 sm:max-w-[80%] ${mine ? "rounded-lg rounded-br-[2px] bg-[#D7F321]" : "rounded-lg rounded-bl-[2px]  bg-white"}`}
+                      >
+                        {!mine && (
+                          <p className="mb-1 text-xs font-medium text-[#0A0A0A]">
+                            {message.user.name}
+                          </p>
+                        )}
+                        <p className="whitespace-pre-wrap text-sm leading-6 text-[#0A0A0A] [overflow-wrap:anywhere]">
+                          {message.text}
+                        </p>
+                        <time
+                          dateTime={message.createdAt}
+                          className="mt-1 block text-right text-[10px] tabular-nums text-[#0A0A0A]"
+                        >
+                          {new Date(message.createdAt).toLocaleTimeString(
+                            "fr-FR",
+                            { hour: "2-digit", minute: "2-digit" },
+                          )}
+                        </time>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
-              <p className="py-6 text-sm leading-6 text-gray-500">
-                Aucun autre enchérisseur dans le salon.
-              </p>
+              <div className="flex h-full flex-col items-center justify-center text-center">
+                <p className="text-sm font-medium text-[#0A0A0A]">
+                  Aucun message pour le moment
+                </p>
+                <p className="mt-2 text-xs text-[#0A0A0A]">
+                  Commencez la discussion.
+                </p>
+              </div>
             )}
-          </aside>
+          </div>
+
+          <form
+            onSubmit={sendMessage}
+            className="flex items-center gap-3   bg-white p-3 sm:p-4"
+          >
+            <FloatingField
+              name="message"
+              label="Écrire un message…"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              maxLength={1000}
+              disabled={sending}
+              wrapperClassName="min-w-0 flex-1"
+            />
+            <button
+              type="submit"
+              disabled={sending || !text.trim()}
+              aria-label="Envoyer le message"
+              aria-busy={sending}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#D7F321] text-black transition-colors hover:bg-[#C8E51B] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {sending ? (
+                <LoaderCircle
+                  size={18}
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Send size={18} aria-hidden="true" />
+              )}
+            </button>
+          </form>
         </div>
       )}
     </section>

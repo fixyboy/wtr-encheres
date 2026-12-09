@@ -47,3 +47,11 @@ Ajustement des illustrations ou du rendu des notifications après revue des page
 - **2026-12-07** : correction d'Aimé : « non je pparle du illustration ». Le bloc textuel proposé est retiré ; l'emplacement de l'illustration est à préciser avant modification.
 
 - **2026-12-07** : Aimé précise qu'il souhaite « une illustration adapté a un bas de page », avec l'exemple d'un sol herbeux à adapter au projet. Une frise d'objets de collection sur une ligne de sol est générée en citron, noir et gris clair, puis intégrée comme décoration au bas de la colonne des formulaires. Aucun bloc de texte ajouté et aucune modification des dimensions de la carte.
+
+- **2026-12-09** : Aimé demande « uniquement le design de la page details et du sallons », avec le lot à gauche, le salon à droite et des bulles différentes pour ses messages et ceux des autres. Il précise « ne le lance pas je vais le faire manuellement ». Réorganisation frontend, participants repliables et bulles aux couleurs de l'application. Lecture de `/api/auth/me` uniquement pour distinguer visuellement l'auteur courant ; événements et handlers métier conservés. Aucun démarrage de l'application.
+
+- **2026-12-09** : Aimé demande un rendu « sobre » et « cohérente avec cette page et le style » en référence à l'accueil. Les cartes, bordures et gris reprennent le style existant. Retrait du motif de fond, des pastilles décoratives et des encadrés verts du détail ; conservation des bulles distinctes et de toute la logique du salon. Aucun lancement de l'application.
+
+- **2026-12-09** : Aimé demande une illustration à la place de l'icône avant de rejoindre le salon. Une scène de participants discutant autour d'une vente en ligne est générée et intégrée uniquement à cet état. La logique de connexion est conservée et l'application n'est pas lancée.
+
+- **2026-12-09** : Aimé demande le défilement vers le dernier message et un fond distinct pour la discussion. Ajout d'une référence au conteneur du chat et défilement lors du chargement des messages ou de leur réception ; seule la discussion défile. Fond sauge identique au hero, sans motif ni bordure. Aucun changement des échanges serveur et aucun lancement de l'application.
