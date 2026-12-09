@@ -1,15 +1,13 @@
-// Socle — L'API HTTP classique (pas du temps réel), montée sur /api.
-// Chaque module déclare ses propres routes dans son dossier ; ce fichier ne fait que les brancher.
 import { Router } from "express";
 import { prisma } from "./db";
-import { authApi } from "./auth";
+import { authApi, loadUser } from "./auth";
 import { newsApi } from "./news";
 import { lotsApi } from "./lots";
 import { adminApi } from "./admin";
 
 export const apiRouter = Router();
+apiRouter.use(loadUser);
 
-// GET /api/health : le serveur répond et la base est joignable.
 apiRouter.get("/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -19,7 +17,7 @@ apiRouter.get("/health", async (_req, res) => {
   }
 });
 
-apiRouter.use("/auth", authApi); //   Aimé  · US01 connexion, inscription, rôles
-apiRouter.use("/news", newsApi); //   Aimé  · US06 publication et lecture des actus
+apiRouter.use("/auth", authApi); 
+apiRouter.use("/news", newsApi); 
 apiRouter.use("/lots", lotsApi); //   Joel  · US07-US09 lots (CRUD, consultation, lancement)
 apiRouter.use("/admin", adminApi); // Fouad · US12-US13 espace admin, données du tableau de bord

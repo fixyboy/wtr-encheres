@@ -225,7 +225,7 @@ Chacun a ses dossiers, pour éviter les conflits de merge :
 
 | Qui | Serveur | Pages et composants (à créer) |
 |---|---|---|
-| Aimé | `server/auth/`, `server/rooms/`, `server/news/` | `app/login/`, `app/register/`, `app/news/`, `app/admin/news/`, `app/admin/rooms/` (avec Fouad), `components/room/` |
+| Aimé | `server/auth/`, `server/rooms/`, `server/news/` | `app/(auth)/login/`, `app/(auth)/register/`, `app/news/`, `app/admin/news/`, `app/admin/rooms/` (avec Fouad), `components/room/` |
 | Joel | `server/lots/`, `server/auction/` | `app/page.tsx` (liste des lots, remplace la page de statut), `app/lots/[id]/`, `app/admin/lots/`, `components/auction/` |
 | Fouad | `server/admin/`, `server/notifications/` | `app/admin/layout.tsx`, `app/admin/page.tsx` (tableau de bord), `components/admin/`, `components/notifications/` |
 | Socle (partagé) | `server/index.ts`, `api.ts`, `sse.ts`, `socket.ts`, `lib/`, `prisma/`, `shared/events.ts` | `app/layout.tsx`, `lib/`, `components/ui/` (shadcn) |
