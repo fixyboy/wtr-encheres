@@ -202,7 +202,7 @@ export function RoomPreview({ lotId }: { lotId: number }) {
     <section
       id="salon"
       aria-labelledby="room-title"
-      className="scroll-mt-24 overflow-hidden bg-white  "
+      className="surface scroll-mt-24 overflow-hidden"
     >
       <div className="flex items-center justify-between gap-4   px-5 py-5">
         <div>

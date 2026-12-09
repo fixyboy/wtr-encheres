@@ -26,8 +26,8 @@ export default async function LotPage({
       </Link>
 
       <div className="grid items-start gap-7 lg:grid-cols-2">
-        <article className="min-w-0">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-gray-100">
+        <article className="surface min-w-0 overflow-hidden">
+          <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
             <Image
               src={lot.image}
               alt={lot.title}
@@ -37,7 +37,7 @@ export default async function LotPage({
               className="object-cover"
             />
           </div>
-          <div className="pt-5">
+          <div className="p-5 sm:p-6">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0A0A0A]">
               <span>
                 {lot.category} · Lot n°{String(lot.id).padStart(3, "0")}
