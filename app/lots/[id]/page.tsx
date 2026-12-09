@@ -79,7 +79,7 @@ export default async function LotPage({
           </a>
         </section>
       </div>
-      <RoomPreview empty={lot.status !== "En cours"} />
+    <RoomPreview lotId={lot.id} />
     </main>
   );
 }

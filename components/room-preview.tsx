@@ -1,31 +1,106 @@
 "use client";
 
-import { useState } from "react";
 import { Users, Send, ShieldAlert, MessageSquare } from "lucide-react";
 import { FloatingField } from "@/components/auth/floating-field";
 import { PreviewForm } from "@/components/preview-form";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import { getSocket } from "@/lib/socket";
+import type {
+  PublicUser,
+  ServerToClientEvents,
+} from "@/shared/events";
 
-export function RoomPreview({ empty }: { empty: boolean }) {
-  const [state, setState] = useState<"outside" | "joined" | "empty" | "kicked">(
+export function RoomPreview({ lotId }: { lotId: number }) {
+  const [state, setState] = useState<"outside" | "joined" | "kicked">(
     "outside",
   );
-  const joined = state === "joined" || state === "empty";
-  const members = state === "joined" ? ["Alice", "Bob", "Chloé"] : [];
+
+  const [members, setMembers] = useState<PublicUser[]>([]);
+
+  const joined = state === "joined";
+
+  useEffect(() => {
+  const socket = getSocket();
+
+  function connectionError() {
+    toast.error("Connexion impossible. Vérifiez que vous êtes connecté.");
+  }
+
+  const updateMembers: ServerToClientEvents["room:members"] = (data) => {
+    if (data.lotId === lotId) {
+      setMembers(data.members);
+    }
+  };
+
+  function disconnected() {
+    setMembers([]);
+    setState("outside");
+  }
+
+  socket.on("connect_error", connectionError);
+  socket.on("room:members", updateMembers);
+  socket.on("disconnect", disconnected);
+
+  socket.connect();
+
+  return () => {
+    socket.emit("room:leave", { lotId });
+
+    socket.off("connect_error", connectionError);
+    socket.off("room:members", updateMembers);
+    socket.off("disconnect", disconnected);
+  };
+}, [lotId]);
+
   const messages =
     state === "joined"
       ? [
-          {
-            name: "Alice",
-            time: "14:02",
-            text: "Bonjour, peut-on avoir des précisions sur l’état de cet objet ?",
-          },
-          {
-            name: "Commissaire-priseur",
-            time: "14:03",
-            text: "Bonjour Alice, les informations sur l’état du lot sont indiquées dans sa description.",
-          },
-        ]
+        {
+          name: "Alice",
+          time: "14:02",
+          text: "Bonjour, peut-on avoir des précisions sur l’état de cet objet ?",
+        },
+        {
+          name: "Commissaire-priseur",
+          time: "14:03",
+          text: "Bonjour Alice, les informations sur l’état du lot sont indiquées dans sa description.",
+        },
+      ]
       : [];
+
+
+  function joinRoom() {
+    const socket = getSocket();
+
+    if (!socket.connected) {
+      toast.error("La connexion au serveur n'est pas encore disponible.");
+      return;
+    }
+
+    socket.emit("room:join", { lotId }, (response) => {
+      if (!response.ok) {
+        if (response.reason === "EXCLU") {
+          setState("kicked");
+        }
+
+        toast.error(response.reason);
+        return;
+      }
+
+    
+     
+      setMembers(response.members);
+      setState("joined");
+      toast.success("Vous avez rejoint le salon.");
+    });
+  }
+
+  function leaveRoom() {
+    getSocket().emit("room:leave", { lotId });
+    setMembers([]);
+    setState("outside");
+  }
 
   return (
     <section id="salon" className="mt-10 scroll-mt-24">
@@ -34,34 +109,12 @@ export function RoomPreview({ empty }: { empty: boolean }) {
         {joined && (
           <button
             className="text-sm underline underline-offset-4"
-            onClick={() => setState("outside")}
+            onClick={leaveRoom}
           >
             Quitter le salon
           </button>
         )}
       </div>
-      <details className="mb-5 text-sm text-gray-500">
-        <summary className="w-fit cursor-pointer">
-          Afficher les autres états de la maquette
-        </summary>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {[
-            { value: "outside", label: "Avant de rejoindre" },
-            { value: "joined", label: "Salon avec participants" },
-            { value: "empty", label: "Salon vide" },
-            { value: "kicked", label: "Après exclusion" },
-          ].map((item) => (
-            <button
-              key={item.value}
-              aria-pressed={state === item.value}
-              onClick={() => setState(item.value as typeof state)}
-              className={`rounded border px-3 py-2 ${state === item.value ? "border-black bg-white text-black" : "border-gray-200"}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </details>
       {state === "outside" && (
         <div className="surface p-8 text-center">
           <MessageSquare className="mx-auto mb-4 text-gray-500" />
@@ -72,13 +125,10 @@ export function RoomPreview({ empty }: { empty: boolean }) {
           </p>
           <button
             className="primary-button mt-5"
-            onClick={() => setState(empty ? "empty" : "joined")}
+            onClick={joinRoom}
           >
             Rejoindre le salon
           </button>
-          <p className="mt-3 text-xs text-gray-400">
-            Aperçu local · Aucune connexion au salon réel.
-          </p>
         </div>
       )}
       {state === "kicked" && (
@@ -161,12 +211,13 @@ export function RoomPreview({ empty }: { empty: boolean }) {
             </h3>
             <p className="mb-5 mt-1 text-xs text-gray-500">Liste d’exemple</p>
             {members.length ? (
-              members.map((name) => (
-                <div key={name} className="flex items-center gap-3 py-3">
+             members.map((user) => (
+                <div key={user.id} className="flex items-center gap-3 py-3">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-sm font-medium">
-                    {name[0]}
+                    {user.name.charAt(0)}
                   </span>
-                  <span className="text-sm">{name}</span>
+
+                  <span className="text-sm">{user.name}</span>
                 </div>
               ))
             ) : (

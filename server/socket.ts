@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents, SocketData } from "../shared/events";
-import { registerRoomHandlers } from "./rooms";
+import { registerRoomHandlers,registerPresence  } from "./rooms";
 import { registerAuctionHandlers } from "./auction";
 import { registerModerationHandlers } from "./admin";
 import { getSessionUser } from "./auth";
@@ -28,7 +28,7 @@ export function createSocketServer(httpServer: HttpServer): IO {
       next(new Error("Impossible de vérifier la connexion."));
     }
   });
-
+  registerPresence(io);
   io.on("connection", (socket) => {
     socket.on("system:ping", (ack) => ack({ serverTime: new Date().toISOString() }));
 
