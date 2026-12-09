@@ -43,10 +43,10 @@ export default function AdminLayout({
   return (
     <div className="page-container">
       <header className="mb-8">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
+        <p className="mb-4 text-sm font-medium text-[#0A0A0A]">
           Espace commissaire-priseur
         </p>
-        <nav className="surface flex flex-wrap gap-1 p-2 text-sm">
+        <nav className="surface flex flex-wrap gap-2 p-2 text-sm">
           {[
             { href: "/admin", label: "Tableau de bord" },
             { href: "/admin/lots", label: "Lots" },
@@ -62,7 +62,7 @@ export default function AdminLayout({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded px-4 py-3 font-medium ${active ? "bg-[#D7F321] text-black" : "text-gray-500 hover:bg-gray-50"}`}
+                className={`rounded px-4 py-3 font-medium ${active ? "bg-[#D7F321] text-black" : "text-[#0A0A0A] hover:bg-[#E8EDDD]"}`}
               >
                 {item.label}
               </Link>

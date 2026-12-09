@@ -5,10 +5,7 @@ import type { demoLots } from "@/lib/demo";
 
 export function LotCard({ lot }: { lot: (typeof demoLots)[number] }) {
   return (
-    <Link
-      href={`/lots/${lot.id}`}
-      className="surface group overflow-hidden transition-shadow hover:shadow-md"
-    >
+    <Link href={`/lots/${lot.id}`} className="surface group block min-w-0 overflow-hidden">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#ECEDE8]">
         <Image
           src={lot.image}
@@ -23,13 +20,13 @@ export function LotCard({ lot }: { lot: (typeof demoLots)[number] }) {
         </span>
       </div>
       <div className="p-5">
-        <p className="mb-2 text-xs text-gray-500">
+        <p className="mb-2 text-xs text-[#0A0A0A]">
           Lot n°{String(lot.id).padStart(3, "0")} · {lot.category}
         </p>
         <h3 className="text-lg font-semibold">{lot.title}</h3>
-        <div className="mt-5 flex items-end justify-between border-t border-gray-100 pt-4">
+        <div className="mt-4 flex items-end justify-between">
           <div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#0A0A0A]">
               {lot.status === "Terminée"
                 ? "Prix final"
                 : lot.status === "À venir"
@@ -40,7 +37,7 @@ export function LotCard({ lot }: { lot: (typeof demoLots)[number] }) {
               {lot.price} <span className="text-base">€</span>
             </p>
           </div>
-          <span className="flex h-9 w-9 items-center justify-center rounded bg-[#F3F4F6]">
+          <span className="flex h-9 w-9 items-center justify-center">
             <ArrowUpRight size={19} aria-hidden="true" />
           </span>
         </div>

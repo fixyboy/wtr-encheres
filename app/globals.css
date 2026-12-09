@@ -132,15 +132,15 @@
   .page-container { @apply mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12; }
   .page-title { @apply text-3xl font-semibold tracking-tight; }
   .section-title { @apply text-2xl font-semibold tracking-tight; }
-  .surface { @apply rounded-lg bg-white; box-shadow: 0 2px 8px rgb(0 0 0 / 8%); }
+  .surface { @apply bg-white; }
   .primary-button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#D7F321] px-5 py-3 text-sm font-semibold text-black transition-colors hover:bg-[#C8E51B] disabled:cursor-not-allowed disabled:opacity-50; }
   .secondary-button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#DADADA] bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50; }
   .field { @apply h-12 w-full rounded-md border border-[#DADADA] bg-white px-3 text-base outline-none transition-colors placeholder:text-gray-400 focus:border-transparent focus:bg-[#F3F4F6] focus:shadow-none focus:ring-0 disabled:cursor-not-allowed disabled:bg-gray-100; }
   .form-label { @apply mb-2 block text-sm font-medium; }
   .preview-note { @apply mb-6 border-l-2 border-[#D7F321] bg-white px-4 py-3 text-sm leading-6 text-gray-500; }
   .status-label { @apply whitespace-nowrap rounded bg-gray-100 px-2 py-1 text-xs font-medium; }
-  .data-table { @apply w-full text-left text-sm; }
-  .data-table th { @apply whitespace-nowrap border-b border-gray-200 bg-gray-50 px-5 py-4 text-xs font-medium text-gray-500; }
+  .data-table { @apply w-full bg-white text-left text-sm text-[#0A0A0A]; }
+  .data-table th { @apply whitespace-nowrap border-b border-gray-200 bg-[#E8EDDD] px-5 py-4 text-xs font-semibold text-[#0A0A0A]; }
   .data-table td { @apply border-b border-gray-100 px-5 py-5; }
 }
 
@@ -170,8 +170,8 @@ html {
   .data-table th,
   .data-table td { border: 1px solid #d5d9dd; }
   .dashboard-table th {
-    background: #edf0e8;
-    color: #374132;
+    background: #e8eddd;
+    color: #0a0a0a;
     font-size: 0.8125rem;
     font-weight: 600;
     padding-top: 1rem;

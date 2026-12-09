@@ -11,15 +11,15 @@ export function LotForm({ lot }: { lot?: (typeof demoLots)[number] }) {
     <>
       <Link
         href="/admin/lots"
-        className="mb-6 inline-block text-sm text-gray-500"
+        className="mb-6 inline-block text-sm text-[#0A0A0A]"
       >
         ← Retour aux lots
       </Link>
       <h1 className="page-title">{lot ? "Modifier le lot" : "Créer un lot"}</h1>
-      <div className="preview-note mt-5">
+      <div className="mb-7 mt-3 text-sm">
         Formulaire de présentation · Aucun changement ne sera enregistré.
       </div>
-      <PreviewForm className="surface max-w-3xl space-y-5 p-6 sm:p-8">
+      <PreviewForm className="surface max-w-3xl space-y-5 p-6">
         <FloatingField
           name="title"
           label="Nom du lot"
@@ -57,8 +57,11 @@ export function LotForm({ lot }: { lot?: (typeof demoLots)[number] }) {
           />
           <label htmlFor="image">Image du lot</label>
         </div>
-        <div className="flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-5">
-          <Link href="/admin/lots" className="secondary-button">
+        <div className="flex flex-wrap items-center justify-end gap-5 pt-4">
+          <Link
+            href="/admin/lots"
+            className="text-sm font-medium underline underline-offset-4"
+          >
             Annuler
           </Link>
           <button className="primary-button">

@@ -10,7 +10,7 @@ export default function AdminLotsPage() {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="page-title">Gestion des lots</h1>
-          <p className="mt-2 text-gray-500">
+          <p className="mt-2 text-[#0A0A0A]">
             Préparez les objets de vos prochaines ventes.
           </p>
         </div>
@@ -19,18 +19,22 @@ export default function AdminLotsPage() {
           Créer un lot
         </Link>
       </div>
-      <div className="preview-note">
+      <div className="mb-6 text-sm">
         Aperçu de gestion · Les lots ci-dessous sont des exemples.
       </div>
       <div className="surface overflow-x-auto">
         <table className="data-table">
           <thead>
             <tr>
-              <th>Lot</th>
-              <th>Prix de départ</th>
-              <th>Prix actuel</th>
-              <th>Statut</th>
-              <th>
+              <th scope="col">Lot</th>
+              <th scope="col" className="text-right">
+                Prix de départ
+              </th>
+              <th scope="col" className="text-right">
+                Prix actuel
+              </th>
+              <th scope="col">Statut</th>
+              <th scope="col">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -54,16 +58,28 @@ export default function AdminLotsPage() {
                       >
                         {lot.title}
                       </Link>
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-[#0A0A0A]">
                         Lot n°{lot.id}
                       </p>
                     </div>
                   </div>
                 </td>
-                <td>{lot.startPrice} €</td>
-                <td className="font-semibold">{lot.price} €</td>
+                <td className="whitespace-nowrap text-right tabular-nums">
+                  {lot.startPrice} €
+                </td>
+                <td className="whitespace-nowrap text-right font-semibold tabular-nums">
+                  {lot.price} €
+                </td>
                 <td>
-                  <span className="status-label">{lot.status}</span>
+                  <span
+                    className={
+                      lot.status === "En cours"
+                        ? "rounded bg-[#D7F321] px-2 py-1 text-xs font-medium"
+                        : "text-xs font-medium"
+                    }
+                  >
+                    {lot.status}
+                  </span>
                 </td>
                 <td>
                   {lot.status === "À venir" && (
