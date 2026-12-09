@@ -73,6 +73,33 @@ newsApi.post("/", requireAdmin, async (req, res) => {
   }
 });
 
+newsApi.delete("/:id", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+
+  try {
+    const result = await prisma.news.deleteMany({
+      where: { id },
+    });
+
+    if (result.count === 0) {
+      res.status(404).json({ error: "Actualité introuvable." });
+      return;
+    }
+
+    res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Impossible de supprimer cette actualité.",
+    });
+  }
+});
+
 newsSse.get("/", (_req, res) => {
   newsChannel.subscribe(res);
 });
