@@ -16,6 +16,13 @@ export type LotSummary = {
   endsAt: string | null; // date ISO ; le compte à rebours est tenu par le serveur
 };
 
+export type BidHistoryEntry = {
+  id?: number;
+  amount: number;
+  bidder: PublicUser;
+  createdAt: string | null;
+};
+
 export type ChatMessage = {
   id: number;
   lotId: number;

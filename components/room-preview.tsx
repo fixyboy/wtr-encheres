@@ -13,6 +13,7 @@ import { useEffect, useState, useRef, type FormEvent, useCallback } from "react"
 import { toast } from "react-toastify";
 import { getSocket } from "@/lib/socket";
 import type {
+  LotSummary,
   PublicUser,
   ServerToClientEvents,
   ChatMessage,
@@ -27,7 +28,13 @@ function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
 
   return [...unique.values()].sort((a, b) => a.id - b.id);
 }
-export function RoomPreview({ lotId }: { lotId: number }) {
+export function RoomPreview({
+  lotId,
+  onRoomStateChange,
+}: {
+  lotId: number;
+  onRoomStateChange: (joined: boolean, lot?: LotSummary) => void;
+}) {
   const [state, setState] = useState<"outside" | "joined" | "kicked">(
     "outside",
   );
@@ -97,9 +104,10 @@ export function RoomPreview({ lotId }: { lotId: number }) {
       setMessages((current) => mergeMessages(current, response.messages));
 
       setState("joined");
+      onRoomStateChange(true, response.lot);
       toast.success("Vous avez rejoint le salon.");
     });
-  }, [lotId]);
+  }, [lotId, onRoomStateChange]);
 
   useEffect(() => {
     const socket = getSocket();
@@ -156,6 +164,10 @@ export function RoomPreview({ lotId }: { lotId: number }) {
       socket.off("connect", restoreRoom);
     };
   }, [lotId, joinRoom]);
+
+  useEffect(() => {
+    onRoomStateChange(state === "joined");
+  }, [onRoomStateChange, state]);
 
   function leaveRoom() {
     sessionStorage.removeItem(`salon:${lotId}`);

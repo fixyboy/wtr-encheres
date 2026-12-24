@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AuctionPreview } from "@/components/auction-preview";
 import { RoomPreview } from "@/components/room-preview";
 import { getSocket } from "@/lib/socket";
 import { lotStatusLabel, type LotDetails as Lot } from "@/lib/lots";
-import type { LotSummary } from "@/shared/events";
+import type { BidHistoryEntry, LotSummary, ServerToClientEvents } from "@/shared/events";
 import { demoLots } from "@/lib/demo";
 
 function formatDuration(seconds: number): string {
@@ -18,9 +18,19 @@ function formatDuration(seconds: number): string {
 
 export function LotDetails({ lotId }: { lotId: string }) {
   const [lot, setLot] = useState<Lot | null>(null);
+  const [bids, setBids] = useState<BidHistoryEntry[]>([]);
+  const [joined, setJoined] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [missing, setMissing] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+
+  const handleRoomStateChange = useCallback((isJoined: boolean, roomLot?: LotSummary) => {
+    setJoined(isJoined);
+    if (roomLot) {
+      setLot((currentLot) => currentLot ? { ...currentLot, ...roomLot } : currentLot);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -33,7 +43,10 @@ export function LotDetails({ lotId }: { lotId: string }) {
         }
         if (!response.ok) throw new Error("Impossible de charger ce lot.");
         const data: Lot = await response.json();
-        if (active) setLot(data);
+        if (active) {
+          setLot(data);
+          setBids(data.bids ?? []);
+        }
       })
       .catch((loadError: unknown) => {
         console.error("Chargement du lot :", loadError);
@@ -49,6 +62,33 @@ export function LotDetails({ lotId }: { lotId: string }) {
   }, [lotId]);
 
   useEffect(() => {
+    if (!joined) return;
+
+    let active = true;
+    fetch(`/api/lots/${encodeURIComponent(lotId)}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Impossible d'actualiser l'historique des offres.");
+        const data: Lot = await response.json();
+        if (!active) return;
+
+        setBids((currentBids) => {
+          const byAmount = new Map(currentBids.map((bid) => [bid.amount, bid]));
+          for (const bid of data.bids ?? []) byAmount.set(bid.amount, bid);
+          return [...byAmount.values()].sort((a, b) => b.amount - a.amount);
+        });
+        setHistoryError("");
+      })
+      .catch((loadError: unknown) => {
+        console.error("Actualisation de l'historique des offres :", loadError);
+        if (active) setHistoryError("Impossible d'actualiser l'historique des offres.");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [joined, lotId]);
+
+  useEffect(() => {
     const socket = getSocket();
     const lotStarted = (startedLot: LotSummary) => {
       if (startedLot.id !== Number(lotId)) return;
@@ -56,10 +96,29 @@ export function LotDetails({ lotId }: { lotId: string }) {
         currentLot ? { ...currentLot, ...startedLot } : currentLot,
       );
     };
+    const newBid: ServerToClientEvents["bid:new"] = (bid) => {
+      if (bid.lotId !== Number(lotId)) return;
+      setLot((currentLot) =>
+        currentLot
+          ? { ...currentLot, currentPrice: bid.amount, endsAt: bid.endsAt }
+          : currentLot,
+      );
+      setBids((currentBids) => {
+        const byAmount = new Map(currentBids.map((entry) => [entry.amount, entry]));
+        byAmount.set(bid.amount, {
+          amount: bid.amount,
+          bidder: bid.bidder,
+          createdAt: null,
+        });
+        return [...byAmount.values()].sort((a, b) => b.amount - a.amount);
+      });
+    };
 
     socket.on("lot:started", lotStarted);
+    socket.on("bid:new", newBid);
     return () => {
       socket.off("lot:started", lotStarted);
+      socket.off("bid:new", newBid);
     };
   }, [lotId]);
 
@@ -159,9 +218,13 @@ export function LotDetails({ lotId }: { lotId: string }) {
                 Participer à la vente
               </h2>
               <AuctionPreview
+                lotId={lot.id}
                 price={lot.currentPrice}
                 status={status}
                 endsAt={lot.endsAt}
+                joined={joined}
+                bids={bids}
+                historyError={historyError}
               />
               <a
                 href="#salon"
@@ -174,7 +237,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
         </article>
 
         <div className="min-w-0 lg:sticky lg:top-24">
-          <RoomPreview lotId={lot.id} />
+          <RoomPreview lotId={lot.id} onRoomStateChange={handleRoomStateChange} />
         </div>
       </div>
     </main>

@@ -6,7 +6,7 @@ import { writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import multer, { MulterError } from "multer";
-import type { LotSummary } from "../../shared/events";
+import type { BidHistoryEntry, LotSummary } from "../../shared/events";
 import { prisma } from "../db";
 import { requireAdmin } from "../admin";
 import { startAuction } from "../auction";
@@ -225,13 +225,31 @@ lotsApi.get("/:id", async (req, res) => {
   }
 
   try {
-    const lot = await prisma.lot.findUnique({ where: { id } });
+    const lot = await prisma.lot.findUnique({
+      where: { id },
+      include: {
+        bids: {
+          orderBy: { id: "desc" },
+          include: {
+            user: {
+              select: { id: true, name: true, role: true },
+            },
+          },
+        },
+      },
+    });
     if (!lot) {
       res.status(404).json({ error: "Lot introuvable." });
       return;
     }
 
-    res.json(serializeLot(lot));
+    const bids: BidHistoryEntry[] = lot.bids.map((bid) => ({
+      id: bid.id,
+      amount: bid.amount,
+      bidder: bid.user,
+      createdAt: bid.createdAt.toISOString(),
+    }));
+    res.json({ ...serializeLot(lot), bids });
   } catch (error) {
     console.error("Consultation du lot :", error);
     res.status(500).json({ error: "Impossible de charger ce lot." });
