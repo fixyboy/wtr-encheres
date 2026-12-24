@@ -9,6 +9,7 @@ import multer, { MulterError } from "multer";
 import type { LotSummary } from "../../shared/events";
 import { prisma } from "../db";
 import { requireAdmin } from "../admin";
+import { startAuction } from "../auction";
 
 export const lotsApi = Router();
 
@@ -234,6 +235,27 @@ lotsApi.get("/:id", async (req, res) => {
   } catch (error) {
     console.error("Consultation du lot :", error);
     res.status(500).json({ error: "Impossible de charger ce lot." });
+  }
+});
+
+lotsApi.post("/:id/start", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+
+  try {
+    const result = await startAuction(id);
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+
+    res.json(result.lot);
+  } catch (error) {
+    console.error("Lancement de l'enchère :", error);
+    res.status(500).json({ error: "Impossible de lancer cette vente." });
   }
 });
 

@@ -6,7 +6,10 @@ import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { AuctionPreview } from "@/components/auction-preview";
 import { RoomPreview } from "@/components/room-preview";
+import { getSocket } from "@/lib/socket";
 import { lotStatusLabel, type LotDetails as Lot } from "@/lib/lots";
+import type { LotSummary } from "@/shared/events";
+import { demoLots } from "@/lib/demo";
 
 function formatDuration(seconds: number): string {
   if (seconds % 60 === 0) return `${seconds / 60} minute${seconds === 60 ? "" : "s"}`;
@@ -45,6 +48,21 @@ export function LotDetails({ lotId }: { lotId: string }) {
     };
   }, [lotId]);
 
+  useEffect(() => {
+    const socket = getSocket();
+    const lotStarted = (startedLot: LotSummary) => {
+      if (startedLot.id !== Number(lotId)) return;
+      setLot((currentLot) =>
+        currentLot ? { ...currentLot, ...startedLot } : currentLot,
+      );
+    };
+
+    socket.on("lot:started", lotStarted);
+    return () => {
+      socket.off("lot:started", lotStarted);
+    };
+  }, [lotId]);
+
   if (loading) {
     return (
       <main className="page-container">
@@ -70,6 +88,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
   }
 
   const status = lotStatusLabel[lot.status];
+  const fallbackImage = demoLots.find((demoLot) => demoLot.id === lot.id)?.image;
 
   return (
     <main className="page-container">
@@ -85,7 +104,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
         <article className="surface min-w-0 overflow-hidden">
           <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
             <Image
-              src={lot.image ?? "/lots/montre.svg"}
+              src={lot.image ?? fallbackImage ?? "/lots/montre.svg"}
               alt={lot.title}
               fill
               priority
@@ -139,7 +158,11 @@ export function LotDetails({ lotId }: { lotId: string }) {
               <h2 id="bid-title" className="mb-4 text-base font-semibold">
                 Participer à la vente
               </h2>
-              <AuctionPreview price={lot.currentPrice} status={status} />
+              <AuctionPreview
+                price={lot.currentPrice}
+                status={status}
+                endsAt={lot.endsAt}
+              />
               <a
                 href="#salon"
                 className="mt-5 inline-block text-sm font-medium underline underline-offset-4"

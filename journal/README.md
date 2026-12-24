@@ -35,6 +35,7 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 
 | [D-009](D-009-toastify-illustrations.md) | Notifications Toastify et illustrations des formulaires | adopté |
 | [D-010](D-010-images-des-lots.md) | Images des lots | adopté |
+| [D-011](D-011-declenchement-enchere.md) | Déclenchement d'une enchère | adopté |
 
 ## Modèle à copier
 

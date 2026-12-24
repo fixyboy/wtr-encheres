@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, CircleAlert, Clock3, Trophy } from "lucide-react";
 import { toast } from "react-toastify";
 import { FloatingField } from "@/components/auth/floating-field";
@@ -8,11 +8,32 @@ import { FloatingField } from "@/components/auth/floating-field";
 export function AuctionPreview({
   price,
   status,
+  endsAt,
 }: {
   price: number;
   status: string;
+  endsAt: string | null;
 }) {
   const [result, setResult] = useState<"accepted" | "refused" | null>(null);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    if (status !== "En cours" || !endsAt) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [status, endsAt]);
+
+  const endTime = endsAt ? Date.parse(endsAt) : NaN;
+  const remainingSeconds = Number.isFinite(endTime)
+    ? Math.max(0, Math.ceil((endTime - now) / 1000))
+    : null;
+  const auctionExpired = status === "En cours" && remainingSeconds === 0;
+  const countdown =
+    remainingSeconds === null
+      ? null
+      : `${String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:${String(
+          remainingSeconds % 60,
+        ).padStart(2, "0")}`;
 
   function bid(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,17 +49,22 @@ export function AuctionPreview({
 
   return (
     <div>
-      {status === "En cours" && (
+      {status === "En cours" && countdown !== null && (
         <div className="mb-5 flex items-center justify-between rounded-md bg-[#F3F4F6] px-4 py-3">
           <div>
             <p className="flex items-center gap-2 text-sm text-gray-500">
               <Clock3 size={16} />
-              Temps restant · exemple
+              Temps restant
             </p>
-            <p className="mt-1 text-3xl font-semibold tabular-nums">01:42</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums">{countdown}</p>
           </div>
-          <span className="text-xs text-gray-500">Affichage figé</span>
+          <span className="text-xs text-gray-500">Échéance serveur</span>
         </div>
+      )}
+      {status === "En cours" && countdown === null && (
+        <p role="alert" className="mb-5 rounded-md bg-amber-50 p-4 text-sm text-amber-800">
+          L’échéance de cette vente n’est pas disponible.
+        </p>
       )}
       {status === "À venir" && (
         <div className="mb-5 rounded-md bg-[#F3F4F6] p-4">
@@ -66,13 +92,15 @@ export function AuctionPreview({
           type="number"
           min="1"
           step="1"
-          disabled={status !== "En cours"}
+          disabled={status !== "En cours" || auctionExpired}
         />
         <button
-          disabled={status !== "En cours"}
+          disabled={status !== "En cours" || auctionExpired}
           className="primary-button w-full"
         >
-          {status === "Terminée"
+          {auctionExpired
+            ? "Échéance atteinte"
+            : status === "Terminée"
             ? "Vente terminée"
             : status === "À venir"
               ? "Vente à venir"
@@ -96,11 +124,10 @@ export function AuctionPreview({
           </p>
         </div>
       )}
-      {status === "En cours" && (
+      {status === "En cours" && countdown !== null && (
         <p className="mt-4 text-xs leading-5 text-gray-500">
-          Exemple d’interface : le chronomètre est figé. Une offre valide dans
-          les 30 dernières secondes prolongera la vente de 30 secondes lorsque
-          le serveur sera branché.
+          Le compte à rebours est calculé à partir de l’échéance enregistrée par
+          le serveur.
         </p>
       )}
     </div>

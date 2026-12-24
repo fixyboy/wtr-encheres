@@ -2,7 +2,7 @@ import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents, SocketData } from "../shared/events";
 import { registerRoomHandlers,registerPresence  } from "./rooms";
-import { registerAuctionHandlers } from "./auction";
+import { registerAuctionHandlers, setAuctionServer } from "./auction";
 import { registerModerationHandlers } from "./admin";
 import { getSessionUser } from "./auth";
 
@@ -13,6 +13,7 @@ export function createSocketServer(httpServer: HttpServer): IO {
   const io: IO = new Server(httpServer, {
     destroyUpgrade: false,
   });
+  setAuctionServer(io);
 
   io.use(async (socket, next) => {
     try {
