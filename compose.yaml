@@ -31,6 +31,8 @@ services:
       PORT: "3000"
     ports:
       - "${APP_PORT:-3000}:3000"
+    volumes:
+      - lot-images:/app/public/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -38,3 +40,4 @@ services:
 
 volumes:
   db-data:
+  lot-images:

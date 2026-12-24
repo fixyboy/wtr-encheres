@@ -35,6 +35,7 @@ model Lot {
   id           Int       @id @default(autoincrement())
   title        String
   description  String    @default("")
+  image        String?
   startPrice   Int 
   currentPrice Int 
   durationSec Int

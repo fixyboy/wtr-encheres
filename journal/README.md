@@ -34,6 +34,7 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 | [D-008](D-008-pages-statiques.md) | Présentation des pages et maquettes statiques | adopté |
 
 | [D-009](D-009-toastify-illustrations.md) | Notifications Toastify et illustrations des formulaires | adopté |
+| [D-010](D-010-images-des-lots.md) | Images des lots | adopté |
 
 ## Modèle à copier
 
