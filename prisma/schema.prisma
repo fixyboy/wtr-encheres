@@ -37,6 +37,7 @@ model Lot {
   description  String    @default("")
   startPrice   Int 
   currentPrice Int 
+  durationSec Int
   endsAt       DateTime? 
   status       LotStatus @default(PENDING)
   winnerId     Int?
