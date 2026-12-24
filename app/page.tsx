@@ -2,23 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { FloatingField } from "@/components/auth/floating-field";
-import { LotCard } from "@/components/lot-card";
-import { demoLots, demoNews } from "@/lib/demo";
+import { LotCatalog } from "@/components/lot-catalog";
+import { demoNews } from "@/lib/demo";
 
 export default function Home() {
-  const [filter, setFilter] = useState("Tous les lots");
-  const [search, setSearch] = useState("");
-  const lots = demoLots.filter(
-    (lot) =>
-      (filter === "Tous les lots" || lot.status === filter) &&
-      lot.title
-        .toLocaleLowerCase("fr")
-        .includes(search.toLocaleLowerCase("fr")),
-  );
-
   return (
     <main className="page-container">
       <section className="mb-9 grid items-center gap-8 overflow-hidden rounded-lg bg-[#E8EDDD] px-6 py-9 sm:px-10 sm:py-10 lg:grid-cols-[1.3fr_1fr] lg:gap-10">
@@ -56,41 +44,17 @@ export default function Home() {
           <div>
             <h2 className="section-title">Les lots à découvrir</h2>
             <p className="mt-1 text-sm text-gray-500">
-              {demoLots.length} objets dans cette sélection
+              Consultez les ventes en cours et à venir.
             </p>
           </div>
-          <FloatingField
-            name="search"
-            label="Rechercher un lot"
-            type="search"
-            required={false}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            wrapperClassName="w-full sm:w-72"
-          />
+          <Link
+            href="/lots"
+            className="text-sm font-medium underline-offset-4 hover:underline"
+          >
+            Tout voir <span aria-hidden="true">→</span>
+          </Link>
         </div>
-        <div className="mb-6 flex flex-wrap gap-2">
-          {["Tous les lots", "En cours", "À venir", "Terminée"].map((item) => (
-            <button
-              key={item}
-              onClick={() => setFilter(item)}
-              aria-pressed={filter === item}
-              className={`rounded-md px-4 py-2 text-sm font-medium transition ${filter === item ? "bg-[#0A0A0A] text-white" : "bg-white text-gray-600 hover:bg-gray-200"}`}
-            >
-              {item === "Terminée" ? "Terminés" : item}
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {lots.map((lot) => (
-            <LotCard key={lot.id} lot={lot} />
-          ))}
-        </div>
-        {lots.length === 0 && (
-          <p className="surface p-10 text-center text-gray-500">
-            Aucun lot ne correspond à votre recherche.
-          </p>
-        )}
+        <LotCatalog limit={3} />
       </section>
       <section className="mt-12">
         <div className="mb-6 flex items-center justify-between gap-3">

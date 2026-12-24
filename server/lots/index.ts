@@ -206,6 +206,37 @@ lotsApi.get("/images/:filename", (req, res) => {
   res.sendFile(path);
 });
 
+lotsApi.get("/", async (_req, res) => {
+  try {
+    const lots = await prisma.lot.findMany({ orderBy: { id: "asc" } });
+    res.json(lots.map(serializeLot));
+  } catch (error) {
+    console.error("Consultation des lots :", error);
+    res.status(500).json({ error: "Impossible de charger les lots." });
+  }
+});
+
+lotsApi.get("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Identifiant invalide." });
+    return;
+  }
+
+  try {
+    const lot = await prisma.lot.findUnique({ where: { id } });
+    if (!lot) {
+      res.status(404).json({ error: "Lot introuvable." });
+      return;
+    }
+
+    res.json(serializeLot(lot));
+  } catch (error) {
+    console.error("Consultation du lot :", error);
+    res.status(500).json({ error: "Impossible de charger ce lot." });
+  }
+});
+
 lotsApi.post("/", requireAdmin, receiveImage, async (req, res) => {
   const parsed = parseLotFields(req.body, Boolean(req.file), true);
   if ("error" in parsed) {
