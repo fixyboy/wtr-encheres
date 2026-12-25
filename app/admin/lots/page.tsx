@@ -163,13 +163,17 @@ export default function AdminLotsPage() {
                           {startingLotId === lot.id ? "Lancement…" : "Lancer la vente"}
                         </button>
                       )}
-                      <Link
-                        href={`/admin/lots/${lot.id}/edit`}
-                        className="inline-flex items-center gap-2 text-sm font-medium"
-                      >
-                        <Pencil size={15} />
-                        Modifier
-                      </Link>
+                      {lot.status === "PENDING" ? (
+                        <Link
+                          href={`/admin/lots/${lot.id}/edit`}
+                          className="inline-flex items-center gap-2 text-sm font-medium"
+                        >
+                          <Pencil size={15} />
+                          Modifier
+                        </Link>
+                      ) : (
+                        <span className="text-xs text-gray-500">Modification verrouillée</span>
+                      )}
                     </td>
                   </tr>
                 );
