@@ -45,7 +45,7 @@ export function LotForm({ lotId }: { lotId?: number }) {
 
   async function saveLot(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving || (lot && lot.status !== "PENDING")) return;
+    if (saving || lot?.status === "OPEN") return;
 
     setSaveError("");
     setSaving(true);
@@ -104,7 +104,7 @@ export function LotForm({ lotId }: { lotId?: number }) {
     );
   }
 
-  const readOnly = Boolean(lot && lot.status !== "PENDING");
+  const readOnly = lot?.status === "OPEN";
 
   return (
     <>
@@ -117,10 +117,12 @@ export function LotForm({ lotId }: { lotId?: number }) {
       <h1 className="page-title">{lot ? "Modifier le lot" : "Créer un lot"}</h1>
       <p className="mb-7 mt-3 text-sm text-[#0A0A0A]">
         {readOnly
-          ? "Seuls les lots en attente peuvent être modifiés."
-          : lot?.image
-            ? "L'image actuelle sera conservée si vous n'en choisissez pas une nouvelle."
-            : "Renseignez les caractéristiques du lot."}
+          ? "Les lots dont les enchères sont en cours ne peuvent pas être modifiés."
+          : lot?.status === "CLOSED"
+            ? "Les enchères sont terminées. Le prix final sera conservé."
+            : lot?.image
+              ? "L'image actuelle sera conservée si vous n'en choisissez pas une nouvelle."
+              : "Renseignez les caractéristiques du lot."}
       </p>
       {saveError && (
         <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">

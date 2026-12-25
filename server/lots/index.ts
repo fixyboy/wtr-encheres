@@ -345,8 +345,8 @@ lotsApi.patch("/:id", requireAdmin, receiveImage, async (req, res) => {
       res.status(404).json({ error: "Lot introuvable." });
       return;
     }
-    if (currentLot.status !== "PENDING") {
-      res.status(409).json({ error: "Seuls les lots en attente peuvent être modifiés." });
+    if (currentLot.status === "OPEN") {
+      res.status(409).json({ error: "Les lots dont les enchères sont en cours ne peuvent pas être modifiés." });
       return;
     }
 
@@ -359,7 +359,7 @@ lotsApi.patch("/:id", requireAdmin, receiveImage, async (req, res) => {
 
       const data = {
         ...parsed.fields,
-        ...(parsed.fields.startPrice === undefined
+        ...(parsed.fields.startPrice === undefined || currentLot.status === "CLOSED"
           ? {}
           : { currentPrice: parsed.fields.startPrice }),
       };

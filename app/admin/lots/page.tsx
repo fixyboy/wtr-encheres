@@ -163,7 +163,7 @@ export default function AdminLotsPage() {
                           {startingLotId === lot.id ? "Lancement…" : "Lancer la vente"}
                         </button>
                       )}
-                      {lot.status === "PENDING" ? (
+                      {lot.status !== "OPEN" ? (
                         <Link
                           href={`/admin/lots/${lot.id}/edit`}
                           className="inline-flex items-center gap-2 text-sm font-medium"
