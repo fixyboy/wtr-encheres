@@ -1,6 +1,7 @@
 node_modules
 .next
 generated
+public/uploads
 .git
 .env
 *.log

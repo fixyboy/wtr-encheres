@@ -16,6 +16,13 @@ export type LotSummary = {
   endsAt: string | null; // date ISO ; le compte à rebours est tenu par le serveur
 };
 
+export type BidHistoryEntry = {
+  id?: number;
+  amount: number;
+  bidder: PublicUser;
+  createdAt: string | null;
+};
+
 export type ChatMessage = {
   id: number;
   lotId: number;
@@ -65,6 +72,7 @@ export interface ServerToClientEvents {
   "chat:typing": (p: { lotId: number; user: PublicUser; typing: boolean }) => void; // bonus
 
   // Joel · US09-US11
+  "lot:started": (lot: LotSummary) => void;
   "bid:new": (p: { lotId: number; amount: number; bidder: PublicUser; endsAt: string }) => void;
   "lot:closed": (p: { lotId: number; winner: PublicUser | null; finalPrice: number }) => void;
 

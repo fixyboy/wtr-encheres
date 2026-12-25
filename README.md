@@ -11,11 +11,11 @@ les offres et la modération ; SSE pour le fil d'actualités, les notifications 
 
 ## Équipe
 
-| Prénom | NOM | Classe | User stories |
-|---|---|---|---|
-| Fouad | HASSANEIN | _à compléter_ | US12-US16 : espace admin, tableau de bord, modération, notifications |
-| Joel | NGOUBE | _à compléter_ | US07-US11 : lots, lancement, offres, clôture |
-| Aimé | KAFANDOU | _à compléter_ | US01-US06 : connexion, salons, présence, chat, supervision, actualités |
+| Prénom | NOM       | Classe        | User stories                                                           |
+| ------ | --------- | ------------- | ---------------------------------------------------------------------- |
+| Fouad  | HASSANEIN | _à compléter_ | US12-US16 : espace admin, tableau de bord, modération, notifications   |
+| Joel   | NGOUBE    | _à compléter_ | US07-US11 : lots, lancement, offres, clôture                           |
+| Aimé   | KAFANDOU  | _à compléter_ | US01-US06 : connexion, salons, présence, chat, supervision, actualités |
 
 ## Stack
 
@@ -58,27 +58,27 @@ Pour que l'éditeur connaisse les types (autocomplétion, erreurs), installe aus
 
 ### Les commandes utiles
 
-| Commande | Ce qu'elle fait |
-|---|---|
-| `docker compose up --build -d` | lance le site comme en soutenance (build de production) |
-| `npm run docker:dev` | lance le site en mode dev, avec rechargement automatique |
-| `docker compose logs -f app` | affiche les logs du serveur |
-| `npm run typecheck` / `npm run lint` | vérifie les types / le style du code (à lancer avant une PR) |
+| Commande                                      | Ce qu'elle fait                                                                                    |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `docker compose up --build -d`                | lance le site comme en soutenance (build de production)                                            |
+| `npm run docker:dev`                          | lance le site en mode dev, avec rechargement automatique                                           |
+| `docker compose logs -f app`                  | affiche les logs du serveur                                                                        |
+| `npm run typecheck` / `npm run lint`          | vérifie les types / le style du code (à lancer avant une PR)                                       |
 | `npm run db:migrate -- --name mon-changement` | après une modification de `prisma/schema.prisma` : crée la migration (la base Docker doit tourner) |
-| `npm run db:studio` | ouvre Prisma Studio pour voir et modifier les données |
-| `npx shadcn@latest add dialog` | ajoute un composant shadcn/ui dans `components/ui/` |
+| `npm run db:studio`                           | ouvre Prisma Studio pour voir et modifier les données                                              |
+| `npx shadcn@latest add dialog`                | ajoute un composant shadcn/ui dans `components/ui/`                                                |
 
 ## Variables d'environnement
 
 Toutes sont dans [`.env.example`](.env.example), expliquées ligne par ligne, avec des valeurs qui marchent en local.
 
-| Variable | Valeur locale | À quoi elle sert |
-|---|---|---|
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `wtr` | utilisateur, mot de passe et nom de la base, créés au premier démarrage |
-| `DB_PORT` | `5433` | port de Postgres sur ta machine (5433 pour ne pas gêner un Postgres déjà installé) |
-| `DATABASE_URL` | `postgresql://wtr:wtr@localhost:5433/wtr` | adresse de la base vue depuis ta machine (Prisma Studio, migrations). Dans Docker, elle est remplacée par `db:5432` |
-| `APP_PORT` | `3000` | port du site sur ta machine |
-| `JWT_SECRET` | `secret-local-a-changer` | clé qui signe le cookie de connexion. En ligne, mettre une longue valeur aléatoire |
+| Variable                                            | Valeur locale                             | À quoi elle sert                                                                                                    |
+| --------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `wtr`                                     | utilisateur, mot de passe et nom de la base, créés au premier démarrage                                             |
+| `DB_PORT`                                           | `5433`                                    | port de Postgres sur ta machine (5433 pour ne pas gêner un Postgres déjà installé)                                  |
+| `DATABASE_URL`                                      | `postgresql://wtr:wtr@localhost:5433/wtr` | adresse de la base vue depuis ta machine (Prisma Studio, migrations). Dans Docker, elle est remplacée par `db:5432` |
+| `APP_PORT`                                          | `3000`                                    | port du site sur ta machine                                                                                         |
+| `JWT_SECRET`                                        | `secret-local-a-changer`                  | clé qui signe le cookie de connexion. En ligne, mettre une longue valeur aléatoire                                  |
 
 ## Fixtures
 
@@ -90,12 +90,12 @@ Contenu : 1 commissaire-priseur, 3 enchérisseurs, 3 lots en attente (une montre
 
 ## Comptes de test
 
-| Rôle | E-mail | Mot de passe |
-|---|---|---|
-| Commissaire-priseur (`ADMIN`) | `admin@encheres.test` | `Admin123!` |
-| Enchérisseur (`USER`) | `alice@encheres.test` | `User123!` |
-| Enchérisseur (`USER`) | `bob@encheres.test` | `User123!` |
-| Enchérisseur (`USER`) | `chloe@encheres.test` | `User123!` |
+| Rôle                          | E-mail                | Mot de passe |
+| ----------------------------- | --------------------- | ------------ |
+| Commissaire-priseur (`ADMIN`) | `admin@encheres.test` | `Admin123!`  |
+| Enchérisseur (`USER`)         | `alice@encheres.test` | ` `          |
+| Enchérisseur (`USER`)         | `bob@encheres.test`   | `User123!`   |
+| Enchérisseur (`USER`)         | `chloe@encheres.test` | `User123!`   |
 
 La page de connexion arrive avec US01 (Aimé). Pour tester à plusieurs : un navigateur normal + une fenêtre privée.
 
@@ -110,11 +110,11 @@ app/               les pages Next.js        components/   les composants React (
 lib/               côté navigateur : la connexion socket.io et le hook SSE
 ```
 
-| Qui | Dossiers serveur |
-|---|---|
-| Aimé | `server/auth/` (US01), `server/rooms/` (US02-US05), `server/news/` (US06) |
-| Joel | `server/lots/` (US07-US08), `server/auction/` (US09-US11) |
-| Fouad | `server/admin/` (US12-US15), `server/notifications/` (US16) |
+| Qui   | Dossiers serveur                                                          |
+| ----- | ------------------------------------------------------------------------- |
+| Aimé  | `server/auth/` (US01), `server/rooms/` (US02-US05), `server/news/` (US06) |
+| Joel  | `server/lots/` (US07-US08), `server/auction/` (US09-US11)                 |
+| Fouad | `server/admin/` (US12-US15), `server/notifications/` (US16)               |
 
 Chaque fichier `server/<module>/index.ts` est **déjà branché** sur le serveur : il commence par un commentaire qui
 dit à qui il est, ses user stories, les routes et les événements prévus. Il reste à le remplir. Les pages à créer, les

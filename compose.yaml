@@ -12,7 +12,11 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wtr} -d ${POSTGRES_DB:-wtr}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-wtr} -d ${POSTGRES_DB:-wtr}",
+        ]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -27,6 +31,8 @@ services:
       PORT: "3000"
     ports:
       - "${APP_PORT:-3000}:3000"
+    volumes:
+      - lot-images:/app/public/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -34,3 +40,4 @@ services:
 
 volumes:
   db-data:
+  lot-images:
