@@ -113,12 +113,27 @@ export function LotDetails({ lotId }: { lotId: string }) {
         return [...byAmount.values()].sort((a, b) => b.amount - a.amount);
       });
     };
+    const lotClosed: ServerToClientEvents["lot:closed"] = (closedLot) => {
+      if (closedLot.lotId !== Number(lotId)) return;
+      setLot((currentLot) =>
+        currentLot
+          ? {
+              ...currentLot,
+              status: "CLOSED",
+              currentPrice: closedLot.finalPrice,
+              winner: closedLot.winner,
+            }
+          : currentLot,
+      );
+    };
 
     socket.on("lot:started", lotStarted);
     socket.on("bid:new", newBid);
+    socket.on("lot:closed", lotClosed);
     return () => {
       socket.off("lot:started", lotStarted);
       socket.off("bid:new", newBid);
+      socket.off("lot:closed", lotClosed);
     };
   }, [lotId]);
 
@@ -222,6 +237,7 @@ export function LotDetails({ lotId }: { lotId: string }) {
                 price={lot.currentPrice}
                 status={status}
                 endsAt={lot.endsAt}
+                winner={lot.winner ?? null}
                 joined={joined}
                 bids={bids}
                 historyError={historyError}

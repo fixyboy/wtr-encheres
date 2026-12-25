@@ -228,6 +228,9 @@ lotsApi.get("/:id", async (req, res) => {
     const lot = await prisma.lot.findUnique({
       where: { id },
       include: {
+        winner: {
+          select: { id: true, name: true, role: true },
+        },
         bids: {
           orderBy: { id: "desc" },
           include: {

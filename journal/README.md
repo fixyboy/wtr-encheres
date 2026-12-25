@@ -21,22 +21,23 @@ Statuts : `proposé` · `adopté` · `révisé` · `abandonné`
 
 ## Index
 
-| ID | Décision | Statut |
-|---|---|---|
-| [D-001](D-001-journal-des-decisions.md) | Tenir un journal des décisions (ADR) | révisé |
-| [D-002](D-002-framework-front.md) | Le framework front | abandonné |
-| [D-003](D-003-nextjs.md) | Passer à Next.js | adopté |
-| [D-004](D-004-tout-le-monde-merge.md) | Tout le monde peut merger | adopté |
-| [D-005](D-005-socle-technique.md) | Le socle technique : style, Docker et outils | adopté |
-| [D-006](D-006-decoupage-equipe.md) | Le découpage du travail en 16 user stories | adopté |
-| [D-007](D-007-simplicite.md) | La simplicité d'abord : une appli simple qui marche, avec ce qu'on a vu en cours | adopté |
+| ID                                      | Décision                                                                         | Statut    |
+| --------------------------------------- | -------------------------------------------------------------------------------- | --------- |
+| [D-001](D-001-journal-des-decisions.md) | Tenir un journal des décisions (ADR)                                             | révisé    |
+| [D-002](D-002-framework-front.md)       | Le framework front                                                               | abandonné |
+| [D-003](D-003-nextjs.md)                | Passer à Next.js                                                                 | adopté    |
+| [D-004](D-004-tout-le-monde-merge.md)   | Tout le monde peut merger                                                        | adopté    |
+| [D-005](D-005-socle-technique.md)       | Le socle technique : style, Docker et outils                                     | adopté    |
+| [D-006](D-006-decoupage-equipe.md)      | Le découpage du travail en 16 user stories                                       | adopté    |
+| [D-007](D-007-simplicite.md)            | La simplicité d'abord : une appli simple qui marche, avec ce qu'on a vu en cours | adopté    |
 
 | [D-008](D-008-pages-statiques.md) | Présentation des pages et maquettes statiques | adopté |
 
 | [D-009](D-009-toastify-illustrations.md) | Notifications Toastify et illustrations des formulaires | adopté |
 | [D-010](D-010-images-des-lots.md) | Images des lots | adopté |
 | [D-011](D-011-declenchement-enchere.md) | Déclenchement d'une enchère | adopté |
-| [D-012](D-012-chargement-historique-offres.md) | Chargement de l'historique des offres | proposé |
+| [D-012](D-012-chargement-historique-offres.md) | Chargement de l'historique des offres | adopté |
+| [D-013](D-013-ordonnancement-cloture-automatique.md) | Ordonnancement de la clôture automatique | adopté |
 
 ## Modèle à copier
 

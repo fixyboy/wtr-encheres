@@ -5,13 +5,14 @@ import { Clock3, Trophy } from "lucide-react";
 import { toast } from "react-toastify";
 import { FloatingField } from "@/components/auth/floating-field";
 import { getSocket } from "@/lib/socket";
-import type { BidHistoryEntry, BidRefusal } from "@/shared/events";
+import type { BidHistoryEntry, BidRefusal, PublicUser } from "@/shared/events";
 
 export function AuctionPreview({
   lotId,
   price,
   status,
   endsAt,
+  winner,
   joined,
   bids,
   historyError,
@@ -20,6 +21,7 @@ export function AuctionPreview({
   price: number;
   status: string;
   endsAt: string | null;
+  winner: PublicUser | null;
   joined: boolean;
   bids: BidHistoryEntry[];
   historyError: string;
@@ -111,10 +113,12 @@ export function AuctionPreview({
       {status === "Terminée" && (
         <div className="mb-5 rounded-md border border-[#D7F321] bg-[#F5F9DE] p-4">
           <Trophy size={24} className="mb-3" />
-          <p className="font-semibold">Lot adjugé à Bob</p>
+          <p className="font-semibold">
+            {winner ? `Lot adjugé à ${winner.name}` : "Vente clôturée sans enchère"}
+          </p>
           <p className="mt-1 text-sm text-gray-600">Prix final : {price} €</p>
           <p className="mt-2 text-xs text-gray-500">
-            Résultat d’exemple · Les offres sont fermées.
+            Les offres sont fermées.
           </p>
         </div>
       )}
