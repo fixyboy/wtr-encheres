@@ -1,5 +1,4 @@
-// Les variables d'environnement, lues une seule fois et vérifiées au démarrage.
-// En local, elles viennent du fichier .env ; dans Docker, de compose.yaml. Liste complète : .env.example
+
 import "dotenv/config";
 
 function required(name: string): string {

@@ -1,5 +1,3 @@
-# Lancer tout le projet (soutenance) :  docker compose up --build -d   →  http://localhost:3000
-# Les valeurs par défaut marchent sans .env ; le .env (copie de .env.example) permet de les changer.
 services:
   db:
     image: postgres:17-alpine

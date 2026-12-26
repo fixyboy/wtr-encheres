@@ -1,5 +1,3 @@
-// Le client Prisma, partagé par tout le serveur (et par prisma/seed.ts).
-// Prisma 7 parle à PostgreSQL à travers un « adapter » : ici le driver pg.
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";

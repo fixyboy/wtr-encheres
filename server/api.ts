@@ -19,5 +19,5 @@ apiRouter.get("/health", async (_req, res) => {
 
 apiRouter.use("/auth", authApi); 
 apiRouter.use("/news", newsApi); 
-apiRouter.use("/lots", lotsApi); //   Joel  · US07-US09 lots (CRUD, consultation, lancement)
-apiRouter.use("/admin", adminApi); // Fouad · US12-US13 espace admin, données du tableau de bord
+apiRouter.use("/lots", lotsApi); 
+apiRouter.use("/admin", adminApi);

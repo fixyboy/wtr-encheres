@@ -16,5 +16,5 @@ sseRouter.get("/system", (_req, res) => {
 setInterval(() => system.broadcast("tick", { serverTime: new Date().toISOString() }), 10_000);
 
 sseRouter.use("/news", newsSse);         
-sseRouter.use("/admin", adminSse); //        Fouad · US14 tableau de bord
-sseRouter.use("/me", notificationsSse); //   Fouad · US16 notifications
+sseRouter.use("/admin", adminSse);    
+sseRouter.use("/me", notificationsSse); 
