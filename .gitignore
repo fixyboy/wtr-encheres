@@ -12,3 +12,6 @@ public/uploads/
 generated/
 next-env.d.ts
 *.tsbuildinfo
+
+/docs/
+/journal/
