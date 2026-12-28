@@ -5,7 +5,6 @@ import "react-toastify/dist/ReactToastify.css";
 import { AppToasts } from "@/components/app-toasts";
 import { cn } from "@/lib/utils";
 import { KickedListener } from "@/components/admin/kicked-listener";
-import { Notifications } from "@/components/notifications/notifications";
 import Header from "@/components/header";
 
 const poppins = Poppins({
@@ -28,7 +27,6 @@ export default function RootLayout({
         <Header />
 
         {children}
-        <Notifications />
         <KickedListener />
         <AppToasts />
       </body>
