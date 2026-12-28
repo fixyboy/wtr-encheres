@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { toast } from "react-toastify";
 
-// Les formulaires de maquette ne modifient pas les données du serveur.
 export function PreviewForm({
   children,
   className,

@@ -46,7 +46,6 @@ export function RoomPreview({
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
   const chatRef = useRef<HTMLDivElement>(null);
 
-  // Cette identité sert uniquement au style des bulles, pas aux permissions.
   useEffect(() => {
     let active = true;
     fetch("/api/auth/me")
@@ -64,7 +63,6 @@ export function RoomPreview({
 
   const joined = state === "joined";
 
-  // Seule la discussion défile, pas la page du lot.
   useEffect(() => {
     const chat = chatRef.current;
     if (!joined || !chat) return;

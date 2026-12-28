@@ -26,7 +26,6 @@ export default function AdminRoomsPage() {
 
   const lot = lots.find((item) => item.id === lotId);
 
-  // Récupérer les vrais lots.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -61,7 +60,6 @@ export default function AdminRoomsPage() {
     return () => controller.abort();
   }, []);
 
-  // Rejoindre le salon sélectionné et écouter les participants.
   useEffect(() => {
     if (lotId === null) return;
 

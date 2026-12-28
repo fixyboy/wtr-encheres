@@ -91,10 +91,8 @@ export function AuthLayout({ title, description, children }: Props) {
   );
 }
 
-// Classes communes aux deux formulaires.
 export const inputClass =
   "mt-2 block h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#102b35] focus:ring-4 focus:ring-[#102b35]/10 disabled:opacity-60";
 
 export const buttonClass =
   "flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#102b35] px-4 text-sm font-semibold text-white transition hover:bg-[#1b414e] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#102b35]/20 disabled:cursor-wait disabled:opacity-60";
-  

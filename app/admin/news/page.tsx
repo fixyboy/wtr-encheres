@@ -21,7 +21,6 @@ export default function AdminNewsPage() {
   const [loadError, setLoadError] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  // Charger les annonces déjà enregistrées.
   useEffect(() => {
     let active = true;
 
@@ -57,7 +56,6 @@ export default function AdminNewsPage() {
     };
   }, []);
 
-  // Envoyer une nouvelle annonce au serveur.
   async function publishNews(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
