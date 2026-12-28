@@ -1,11 +1,6 @@
-// Les fixtures : comptes de test, lots et actus pour tester tout de suite.
-// Lancé automatiquement à chaque démarrage du conteneur (docker/entrypoint.sh) et sans doublons :
-// les comptes sont créés s'ils n'existent pas, les lots et actus seulement si la table est vide.
-// À la main : npm run db:seed
 import bcrypt from "bcryptjs";
 import { prisma } from "../server/db";
 
-// Mots de passe des comptes de test (aussi dans le README).
 const ADMIN_PASSWORD = "Admin123!";
 const USER_PASSWORD = "User123!";
 

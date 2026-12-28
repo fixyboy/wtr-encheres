@@ -5,7 +5,6 @@ services:
     environment:
       NODE_ENV: development
     volumes:
-      # Les migrations créées dans le conteneur (npm run db:migrate) reviennent sur ta machine.
       - ./prisma:/app/prisma
     develop:
       watch:

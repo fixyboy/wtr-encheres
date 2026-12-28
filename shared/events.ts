@@ -8,7 +8,7 @@ export type LotSummary = {
   title: string;
   status: LotStatus;
   currentPrice: number;
-  endsAt: string | null; 
+  endsAt: string | null;
 };
 
 export type BidHistoryEntry = {
@@ -23,10 +23,9 @@ export type ChatMessage = {
   lotId: number;
   user: PublicUser;
   text: string;
-  image: string | null; 
+  image: string | null;
   createdAt: string;
 };
-
 
 export type Ack<T = Record<never, never>> = ({ ok: true } & T) | { ok: false; reason: string };
 
@@ -41,7 +40,7 @@ export interface ClientToServerEvents {
   ) => void;
   "room:leave": (p: { lotId: number }) => void;
   "chat:send": (p: { lotId: number; text: string }, ack: (res: Ack) => void) => void;
-  "chat:typing": (p: { lotId: number; typing: boolean }) => void; // bonus
+  "chat:typing": (p: { lotId: number; typing: boolean }) => void;
 
   "bid:place": (
     p: { lotId: number; amount: number },
@@ -56,7 +55,7 @@ export interface ClientToServerEvents {
 export interface ServerToClientEvents {
   "room:members": (p: { lotId: number; members: PublicUser[] }) => void;
   "chat:message": (p: { lotId: number; message: ChatMessage }) => void;
-  "chat:typing": (p: { lotId: number; user: PublicUser; typing: boolean }) => void; // bonus
+  "chat:typing": (p: { lotId: number; user: PublicUser; typing: boolean }) => void;
 
   "lot:started": (lot: LotSummary) => void;
   "bid:new": (p: { lotId: number; amount: number; bidder: PublicUser; endsAt: string }) => void;
