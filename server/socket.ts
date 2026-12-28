@@ -34,8 +34,8 @@ export function createSocketServer(httpServer: HttpServer): IO {
     socket.on("system:ping", (ack) => ack({ serverTime: new Date().toISOString() }));
 
     registerRoomHandlers(io, socket);
-    registerAuctionHandlers(io, socket); //    Joel  · US09-US11 lancement, offres, clôture
-    registerModerationHandlers(io, socket); // Fouad · US15 exclusion d'un enchérisseur
+    registerAuctionHandlers(io, socket); 
+    registerModerationHandlers(io, socket); 
   });
 
   return io;

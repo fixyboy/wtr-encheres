@@ -1,9 +1,5 @@
 "use client";
 
-// Démo du socle : vérifie en direct les trois canaux du projet.
-//   1. HTTP   : GET /api/health (serveur + base de données)
-//   2. WebSocket : socket.io, aller-retour « system:ping » avec accusé de réception
-//   3. SSE    : flux /sse/system (« hello » à l'ouverture, « tick » toutes les 10 s)
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +37,6 @@ export function ConnectionStatus() {
   const [ws, setWs] = useState<Check>({ state: "pending", detail: "Connexion à socket.io…" });
   const [sse, setSse] = useState<Check>({ state: "pending", detail: "Ouverture du flux /sse/system…" });
 
-  // 1. HTTP
   useEffect(() => {
     fetch("/api/health")
       .then((res) => res.json())
@@ -51,7 +46,6 @@ export function ConnectionStatus() {
       .catch(() => setApi({ state: "error", detail: "Serveur injoignable." }));
   }, []);
 
-  // 2. WebSocket
   useEffect(() => {
     const socket = getSocket();
     const onConnect = () => {
@@ -71,7 +65,6 @@ export function ConnectionStatus() {
     };
   }, []);
 
-  // 3. SSE
   useEventSource(
     "/sse/system",
     {

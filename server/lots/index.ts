@@ -1,5 +1,3 @@
-// Joel · US07 — Création, modification et suppression des lots (REST).
-// Les statuts sont modifiés par le moteur d'enchères (US09-US11).
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
 import { writeFile, rm } from "node:fs/promises";

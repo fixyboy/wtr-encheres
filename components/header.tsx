@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { toast } from "react-toastify";
-import { NotificationPreview } from "@/components/notifications/notification-preview";
+import { Notifications } from "@/components/notifications/notifications";
 import type { PublicUser } from "@/shared/events";
 
 export default function Header() {
@@ -81,7 +81,7 @@ export default function Header() {
           )}
         </div>
         <div className="ml-auto flex items-center gap-4 text-sm">
-          <NotificationPreview />
+          {user && <Notifications key={user.id} />}
           {user ? (
             <>
               <span className="hidden text-gray-500 sm:inline">

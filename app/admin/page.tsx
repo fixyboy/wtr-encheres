@@ -1,9 +1,5 @@
 "use client";
 
-// Fouad · US13 + US14 + US15 — Le tableau de bord du commissaire-priseur.
-//   US13 : l'état de départ vient de l'API REST (GET /api/admin/dashboard).
-//   US14 : ensuite, chaque changement arrive par SSE (/sse/admin, événement « stats »), sans recharger la page.
-//   US15 : un bouton « Exclure » à côté de chaque enchérisseur (WebSocket, il faut donc ouvrir socket.io).
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LoaderCircle, Package, ArrowUpRight, CircleAlert } from "lucide-react";
@@ -24,7 +20,6 @@ export default function DashboardPage() {
   const [failed, setFailed] = useState(false);
   const [stats, setStats] = useState<SseEvents["stats"] | null>(null);
 
-  // US13 : les données de départ
   useEffect(() => {
     fetch("/api/admin/dashboard")
       .then((res) => {
@@ -39,10 +34,8 @@ export default function DashboardPage() {
       });
   }, []);
 
-  // US14 : les mises à jour en direct
   useEventSource("/sse/admin", { stats: setStats });
 
-  // US15 : la connexion socket.io qui sert à exclure
   useEffect(() => {
     const socket = getSocket();
     socket.connect();

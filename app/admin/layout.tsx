@@ -1,8 +1,5 @@
 "use client";
 
-// Fouad · US12 — L'espace administrateur : un menu, et des pages réservées au commissaire-priseur.
-// Les données sont déjà protégées par le serveur (requireAdmin) ; ici, on évite juste d'afficher l'espace admin
-// à quelqu'un qui n'y a pas droit.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
@@ -14,7 +11,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [allowed, setAllowed] = useState<boolean | null>(null); // null = on vérifie encore
+  const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/check")

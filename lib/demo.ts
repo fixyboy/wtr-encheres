@@ -1,4 +1,3 @@
-// Données d'exemple pour les maquettes, indépendantes de la base.
 export const demoLots = [
   {
     id: 1,

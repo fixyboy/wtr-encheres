@@ -7,7 +7,6 @@ export default defineConfig([
   ...nextTs,
   globalIgnores([".next/**", "generated/**", "next-env.d.ts", "node_modules/**"]),
   {
-    // Les paramètres qui commencent par _ sont volontairement inutilisés (fonctions à compléter par chaque partie).
     rules: { "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }] },
   },
 ]);
